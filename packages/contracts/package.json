@@ -1,20 +1,25 @@
 {
 	"name": "@repo/contracts",
-	"module": "index.ts",
+	"version": "0.1.0",
 	"type": "module",
 	"private": true,
-	"devDependencies": {
-		"@types/bun": "latest",
-		"@repo/database": "workspace:*"
-	},
-	"peerDependencies": {
-		"typescript": "^5"
+	"scripts": {
+		"check-types": "tsc --noEmit",
+		"test": "bun test --pass-with-no-tests"
 	},
 	"exports": {
 		".": "./index.ts",
-		"./enums": "./enums.ts"
+		"./enums": "./enums.ts",
+		"./schemas": "./schemas.ts"
 	},
 	"dependencies": {
-		"@akiver/cs-demo-analyzer": "^1.7.8"
+		"zod": "^3.24.2"
+	},
+	"devDependencies": {
+		"@repo/typescript-config": "workspace:*",
+		"@types/bun": "latest"
+	},
+	"peerDependencies": {
+		"typescript": "^5"
 	}
 }

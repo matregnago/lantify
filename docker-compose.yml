@@ -1,32 +1,26 @@
 services:
   db:
-    image: bitnami/postgresql:latest
+    image: postgres:16-alpine
     container_name: lantify_db
+    restart: unless-stopped
     environment:
-      - POSTGRESQL_USERNAME=postgres
-      - POSTGRESQL_PASSWORD=postgres
-      - POSTGRESQL_DATABASE=lantify
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-lantify}
     ports:
-      - "5433:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - postgresql_data:/bitnami/postgresql
-    networks:
-      - lantify
-  redis:
-    image: bitnami/redis:latest
-    container_name: lantify_redis
-    environment:
-      - ALLOW_EMPTY_PASSWORD=yes
-    ports:
-      - "6379:6379"
-    volumes:
-      - "redis_data:/bitnami/redis/data"
+      - postgresql_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-lantify}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - lantify
 
 volumes:
   postgresql_data:
-  redis_data:
 
 networks:
   lantify:

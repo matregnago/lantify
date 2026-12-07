@@ -1,5 +1,3 @@
-"use server";
-
 import { notFound } from "next/navigation";
 import { PlayerProfile } from "@/components/player-profile/PlayerProfile";
 import {
@@ -7,6 +5,8 @@ import {
 	getPlayerProfileData,
 	getPlayersRankingData,
 } from "@/lib/api/player";
+
+export const dynamic = "force-dynamic";
 
 export default async function ProfilePage({
 	params,

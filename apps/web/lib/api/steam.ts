@@ -1,5 +1,3 @@
-import { redis } from "@repo/redis";
-
 export type SteamPlayer = {
 	personaname: string;
 	avatarfull: string;
@@ -7,8 +5,8 @@ export type SteamPlayer = {
 };
 
 type SteamApiResponse = {
-	response: {
-		players: SteamPlayer[];
+	response?: {
+		players?: SteamPlayer[];
 	};
 };
 
@@ -24,44 +22,32 @@ export function getSteamIdentity(
 	};
 }
 
-export async function fetchSteamProfiles(steamIds: string[]) {
-	const ids = steamIds.filter((id) => typeof id === "string" && id.length > 0);
-
-	if (ids.length === 0) return [];
-
-	const keys = ids.map((id) => `steam:profile:${id}`);
-	const cachedData = await redis.mget(...keys);
-
-	const cachedProfiles: SteamPlayer[] = cachedData
-		.filter((profile): profile is string => profile != null && profile !== "")
-		.map((profile) => JSON.parse(profile));
-
-	const notCachedProfiles = ids.filter(
-		(id) => !cachedProfiles.some((a) => a.steamid === id),
+export async function fetchSteamProfiles(
+	steamIds: string[],
+): Promise<SteamPlayer[]> {
+	const uniqueIds = Array.from(
+		new Set(steamIds.filter((id) => typeof id === "string" && id.length > 0)),
 	);
 
-	if (notCachedProfiles.length === 0) return cachedProfiles;
-
-	const steamIdsToFetch = notCachedProfiles.join(",");
+	if (uniqueIds.length === 0) return [];
 
 	const apiKey = process.env.STEAM_API_KEY;
+	if (!apiKey) return [];
+
+	const steamIdsToFetch = uniqueIds.join(",");
 	const url = `https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?key=${apiKey}&steamids=${steamIdsToFetch}`;
-	const response = await fetch(url);
-	if (!response.ok || response.status !== 200) {
-		return cachedProfiles;
+
+	try {
+		const response = await fetch(url, {
+			next: { revalidate: 43200 },
+		});
+		if (!response.ok) {
+			return [];
+		}
+
+		const data = (await response.json()) as SteamApiResponse;
+		return data.response?.players ?? [];
+	} catch {
+		return [];
 	}
-
-	const data: SteamApiResponse = await response.json();
-
-	const profilesKeyValuePairs = data.response.players.flatMap((profile) => [
-		`steam:profile:${profile.steamid}`,
-		JSON.stringify(profile),
-	]);
-
-	await redis.mset(...profilesKeyValuePairs);
-	const expirePromises = notCachedProfiles.map((steamId) =>
-		redis.expire(`steam:profile:${steamId}`, 43200),
-	); // 12h
-	await Promise.all(expirePromises);
-	return [...cachedProfiles, ...data.response.players];
 }

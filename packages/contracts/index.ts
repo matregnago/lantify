@@ -1,16 +1,90 @@
-import type { WeaponName, WeaponType } from "@akiver/cs-demo-analyzer";
-import type * as s from "@repo/database/schema";
+import type { WeaponName, WeaponType } from "./enums";
 
-export type PlayerMatchHistoryDTO = typeof s.players.$inferInsert & {
-	team: typeof s.teams.$inferSelect | null;
+export type { WeaponName, WeaponType };
+export * from "./enums";
+export * from "./schemas";
+
+export type MatchRecordDTO = {
+	id: string;
+	map: string;
+	date: string;
+};
+
+export type TeamRecordDTO = {
+	id: number;
+	matchId: string | null;
+	name: string;
+	isWinner: boolean;
+	score: number;
+	scoreFirstHalf: number;
+	scoreSecondHalf: number;
+	currentSide: number;
+};
+
+export type PlayerMatchRecordDTO = {
+	id?: number;
+	steamId: string;
+	matchId?: string | null;
+	teamId?: number | null;
+	name: string;
+	score: number;
+	mvpCount: number;
+	winCount: number;
+	crosshairShareCode?: string | null;
+	color: number;
+	killCount: number;
+	deathCount: number;
+	assistCount: number;
+	killDeathRatio: number;
+	kast: number;
+	bombDefusedCount: number;
+	bombPlantedCount: number;
+	healthDamage: number;
+	armorDamage: number;
+	utilityDamage: number;
+	headshotCount: number;
+	headshotPercent: number;
+	hostageRescuedCount: number;
+	averageKillPerRound: number;
+	averageDeathPerRound: number;
+	averageDamagePerRound: number;
+	utilityDamagePerRound: number;
+	firstKillCount: number;
+	firstDeathCount: number;
+	firstTradeDeathCount: number;
+	tradeDeathCount: number;
+	tradeKillCount: number;
+	firstTradeKillCount: number;
+	oneKillCount: number;
+	twoKillCount: number;
+	threeKillCount: number;
+	fourKillCount: number;
+	fiveKillCount: number;
+	hltvRating: number;
+	hltvRating2: number;
+	totalFlashes: number;
+	totalSmokes: number;
+	totalMolotovs: number;
+	totalHes: number;
+	flashAssists: number;
+	enemiesFlashed: number;
+	enemiesBlindTime: number;
+	selfFlashed: number;
+	selfBlindTime: number;
+	friendsFlashed: number;
+	friendsBlindTime: number;
+	heDamage: number;
+	heTeamDamage: number;
+};
+
+export type PlayerMatchHistoryDTO = PlayerMatchRecordDTO & {
+	team: TeamRecordDTO | null;
 	match:
-		| (typeof s.matches.$inferSelect & {
-				teams: (typeof s.teams.$inferSelect)[];
+		| (MatchRecordDTO & {
+				teams: TeamRecordDTO[];
 		  })
 		| null;
 };
-
-export type { WeaponName, WeaponType };
 
 export type PlayerRankingDTO = {
 	steamId: string;
@@ -106,39 +180,98 @@ export type PlayerStatsDTO = {
 
 export type PlayerProfileDTO = {
 	steamId: string;
-
 	nickName?: string | null;
 	avatarUrl?: string | null;
-
 	stats: PlayerStatsDTO;
-
 	matchHistory: PlayerMatchHistoryDTO[];
-
 	clutches: ClutchDTO[];
-
 	winRate: number;
 	totalRounds: number;
 };
 
-export type PlayerDTO = typeof s.players.$inferSelect & {
-	avatarUrl?: string | null;
-	steamNickname?: string | null;
-};
+export type PlayerDTO = Required<Pick<PlayerMatchRecordDTO, "id">> &
+	Omit<
+		PlayerMatchRecordDTO,
+		"id" | "matchId" | "teamId" | "crosshairShareCode"
+	> & {
+		matchId: string | null;
+		teamId: number | null;
+		crosshairShareCode: string | null;
+		avatarUrl?: string | null;
+		steamNickname?: string | null;
+	};
 
-export type TeamDTO = typeof s.teams.$inferSelect & {
+export type TeamDTO = TeamRecordDTO & {
 	players?: PlayerDTO[];
 };
 
-export type MatchDTO = typeof s.matches.$inferSelect & {
+export type MatchDTO = MatchRecordDTO & {
 	teams: TeamDTO[];
 };
 
-export type DuelDTO = typeof s.playerDuels.$inferSelect;
+export type DuelDTO = {
+	id: number;
+	matchId: string | null;
+	playerA_steamId: string;
+	playerB_steamId: string;
+	kills: number;
+	deaths: number;
+};
 
-export type MatchDataDTO = typeof s.matches.$inferSelect & {
+export type ClutchDTO = {
+	id: number;
+	matchId: string | null;
+	roundNumber: number;
+	opponentCount: number;
+	hasWon: boolean;
+	clutcherSteamId: string;
+	clutcherSurvived: boolean;
+	clutcherKillCount: number;
+};
+
+export type MatchDataDTO = MatchRecordDTO & {
 	teams: TeamDTO[];
 	duels: DuelDTO[];
 	clutches: ClutchDTO[];
 };
 
-export type ClutchDTO = typeof s.clutches.$inferSelect;
+// --- v2 Domain Contracts ---
+
+export type PlayerIdentityDTO = {
+	steamId: string;
+	steamNickname: string;
+	customNickname: string | null;
+	displayName: string;
+	avatarUrl: string | null;
+	profileSyncedAt: string | null;
+};
+
+export type LanEventDTO = {
+	id: number;
+	slug: string;
+	name: string;
+	startedAt: string;
+	endedAt: string;
+	matchCount?: number;
+};
+
+export type SeriesDTO = {
+	id: number;
+	lanEventId: number;
+	name: string | null;
+	teamAName: string;
+	teamBName: string;
+	teamAScore: number;
+	teamBScore: number;
+	playedAt: string;
+};
+
+export type PlayerWeaponStatsDTO = {
+	weaponName: string;
+	weaponType: string;
+	kills: number;
+	headshots: number;
+	damage: number;
+	shotsFired: number;
+	shotsHit: number;
+};

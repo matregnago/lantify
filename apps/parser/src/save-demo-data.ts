@@ -52,15 +52,34 @@ export const saveDemoData = async (fileName: string) => {
 			const rounds = createRounds(data, matchData.id);
 			const damages = createDamages(data, matchData.id);
 
-			const insertPromises = [
-				tx.insert(schema.players).values(playersData),
-				tx.insert(schema.playerDuels).values(duels),
-				tx.insert(schema.clutches).values(clutches),
-				tx.insert(schema.kills).values(kills),
-				tx.insert(schema.rounds).values(rounds),
-				tx.insert(schema.damages).values(damages),
-			];
-			await Promise.all(insertPromises);
+			const insertChunked = async <T>(
+				rows: T[],
+				insertFn: (chunk: T[]) => Promise<unknown>,
+				chunkSize = 500,
+			) => {
+				for (let i = 0; i < rows.length; i += chunkSize) {
+					await insertFn(rows.slice(i, i + chunkSize));
+				}
+			};
+
+			await insertChunked(playersData, (chunk) =>
+				tx.insert(schema.players).values(chunk),
+			);
+			await insertChunked(duels, (chunk) =>
+				tx.insert(schema.playerDuels).values(chunk),
+			);
+			await insertChunked(clutches, (chunk) =>
+				tx.insert(schema.clutches).values(chunk),
+			);
+			await insertChunked(kills, (chunk) =>
+				tx.insert(schema.kills).values(chunk),
+			);
+			await insertChunked(rounds, (chunk) =>
+				tx.insert(schema.rounds).values(chunk),
+			);
+			await insertChunked(damages, (chunk) =>
+				tx.insert(schema.damages).values(chunk),
+			);
 		});
 
 		console.log(

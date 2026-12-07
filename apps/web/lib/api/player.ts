@@ -19,7 +19,6 @@ import {
 	sum,
 } from "@repo/database";
 import * as s from "@repo/database/schema";
-import { redis } from "@repo/redis";
 import { getClutchValue } from "./HLTVParameters/clutching";
 import { getEntryingValue } from "./HLTVParameters/entrying";
 import { getFirepowerValue } from "./HLTVParameters/firepower";
@@ -36,13 +35,6 @@ export async function getAggregatedPlayerStats(
 ): Promise<PlayerStatsDTO[]> {
 	date = (date ?? "all").trim();
 	if (date === "") date = "all";
-	const key = `aggregated-stats:${steamId ?? "all"}:${date}`;
-	const cachedAggregatedStats = await redis.get(key);
-
-	if (cachedAggregatedStats && cachedAggregatedStats !== "") {
-		const playersStats = JSON.parse(cachedAggregatedStats) as PlayerStatsDTO[];
-		if (playersStats.length > 0) return playersStats;
-	}
 
 	const base = db
 		.select({
@@ -138,8 +130,6 @@ export async function getAggregatedPlayerStats(
 			...firePowerValue,
 		};
 	});
-	await redis.set(key, JSON.stringify(aggregatedPlayerStatsList), "EX", 259200);
-
 	return aggregatedPlayerStatsList;
 }
 
@@ -147,13 +137,6 @@ export async function getPlayerMatchHistory(
 	steamId: string,
 	date: string = "all",
 ) {
-	const key = `match-history:${steamId}:${date}`;
-	const cachedMatchHistory = await redis.get(key);
-
-	if (cachedMatchHistory && cachedMatchHistory !== "") {
-		return JSON.parse(cachedMatchHistory) as PlayerMatchHistoryDTO[];
-	}
-
 	const playerMatchHistory: PlayerMatchHistoryDTO[] =
 		(await db.query.players.findMany({
 			with: {
@@ -186,8 +169,6 @@ export async function getPlayerMatchHistory(
 					return formatted === date;
 				});
 
-	await redis.set(key, JSON.stringify(result), "EX", 259200);
-
 	return result;
 }
 
@@ -195,12 +176,6 @@ export async function getPlayerProfileData(
 	steamId: string,
 	date: string = "all",
 ): Promise<PlayerProfileDTO | null> {
-	const key = `player-profile:${steamId}:${date}`;
-	const cachedProfile = await redis.get(key);
-	if (cachedProfile && cachedProfile !== "") {
-		return JSON.parse(cachedProfile) as PlayerProfileDTO;
-	}
-
 	const [stats] = await getAggregatedPlayerStats(steamId, date);
 	const steamData = await fetchSteamProfiles([steamId]);
 
@@ -263,8 +238,6 @@ export async function getPlayerProfileData(
 		nickName: steamIdentity.nickName,
 	};
 
-	await redis.set(key, JSON.stringify(playerProfile), "EX", 259200);
-
 	return playerProfile;
 }
 
@@ -295,12 +268,6 @@ type DuelRow = {
 };
 
 export const getPlayerDuelsByMonth = async (steamId: string, month: string) => {
-	const key = `duels:${steamId}:${month}`;
-	const cachedDuels = await redis.get(key);
-	if (cachedDuels && cachedDuels !== "") {
-		return JSON.parse(cachedDuels) as DuelRow[];
-	}
-
 	const query = db
 		.select()
 		.from(s.playerDuels)
@@ -314,7 +281,6 @@ export const getPlayerDuelsByMonth = async (steamId: string, month: string) => {
 
 	const result = await query;
 
-	await redis.set(key, JSON.stringify(result), "EX", 259200);
 	return result;
 };
 

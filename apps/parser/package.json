@@ -19,7 +19,6 @@
 		"@repo/database": "workspace:*",
 		"@repo/contracts": "workspace:*",
 		"@repo/typescript-config": "workspace:*",
-		"@repo/redis": "workspace:*",
 		"json-bigint": "^1.0.0"
 	}
 }

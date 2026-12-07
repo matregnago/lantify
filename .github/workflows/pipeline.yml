@@ -2,23 +2,18 @@ name: Lantify CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, v2]
   pull_request:
-    branches: [main]
+    branches: [main, v2]
 
 jobs:
   lint:
-    name: Lint
+    name: Lint & Format
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout do código
         uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -26,11 +21,31 @@ jobs:
       - name: Instalar dependências
         run: bun install --frozen-lockfile
 
-      - name: Executar lint
-        run: bunx biome lint
+      - name: Executar Biome check
+        run: bun run format-and-lint
+
+  typecheck-and-test:
+    name: Typecheck & Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Instalar dependências
+        run: bun install --frozen-lockfile
+
+      - name: Verificar tipos
+        run: bun run check-types
+
+      - name: Executar testes
+        run: bun run test
 
   build:
-    name: Build
+    name: Build (Offline / Sem DB)
     runs-on: ubuntu-latest
 
     steps:
@@ -51,6 +66,4 @@ jobs:
       - name: Build do projeto
         env:
           NODE_ENV: production
-          REDIS_URL: ${{ secrets.REDIS_URL }}
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: bunx turbo build
+        run: bun run build

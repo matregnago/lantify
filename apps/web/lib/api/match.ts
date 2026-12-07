@@ -1,16 +1,10 @@
 import type { MatchDataDTO, PlayerDTO } from "@repo/contracts";
 import { count, db, desc, eq } from "@repo/database";
 import * as s from "@repo/database/schema";
-import { redis } from "@repo/redis";
 import { buildStatsWhere, withMatchJoinIfDate } from "./query-helpers";
 import { fetchSteamProfiles, getSteamIdentity } from "./steam";
 
 export async function getMatchData(matchId: string) {
-	const key = `match-data:${matchId}`;
-	const cachedMatchData = await redis.get(key);
-	if (cachedMatchData && cachedMatchData !== "") {
-		return JSON.parse(cachedMatchData) as MatchDataDTO;
-	}
 	const match = await db.query.matches.findFirst({
 		where: eq(s.matches.id, matchId),
 		with: {
@@ -59,8 +53,6 @@ export async function getMatchData(matchId: string) {
 			};
 		}),
 	};
-
-	await redis.set(key, JSON.stringify(completeMatchData), "EX", 259200); // 3 days
 
 	return completeMatchData;
 }
