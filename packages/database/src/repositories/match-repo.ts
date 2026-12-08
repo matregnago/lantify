@@ -123,14 +123,35 @@ export async function getPlayerMatchHistory(
 
 	const rows = await db.query.playerMatchStats.findMany({
 		where: and(...statsConditions),
+		columns: {
+			matchId: true,
+			killCount: true,
+			deathCount: true,
+			kast: true,
+			hltvRating2: true,
+		},
 		with: {
-			team: true,
-			player: true,
+			team: {
+				columns: {
+					id: true,
+					isWinner: true,
+					score: true,
+				},
+			},
 			match: {
+				columns: {
+					id: true,
+					map: true,
+					playedAt: true,
+				},
 				with: {
-					lanEvent: true,
 					teams: {
 						orderBy: asc(s.matchTeams.letter),
+						columns: {
+							id: true,
+							isWinner: true,
+							score: true,
+						},
 					},
 				},
 			},

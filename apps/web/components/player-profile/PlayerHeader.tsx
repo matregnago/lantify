@@ -1,14 +1,12 @@
-import type { PlayerRankingDTO } from "@repo/contracts";
 import Image from "next/image";
 import Link from "next/link";
-import { getRankingPosByStat, getRankingPositionColor } from "@/lib/ranking";
+import { getRankingPositionColor } from "@/lib/ranking";
 import { RankingPosition } from "../ranking/RankingPosition";
 
 interface PlayerHeaderProps {
 	avatarUrl?: string | null;
 	nickName?: string | null;
-	steamId: string;
-	playersRanking: PlayerRankingDTO[];
+	ratingRankPosition: number;
 	playerAmount: number;
 	date?: string;
 	totalMatches?: number;
@@ -17,17 +15,11 @@ interface PlayerHeaderProps {
 export const PlayerHeader = ({
 	avatarUrl,
 	nickName,
-	steamId,
-	playersRanking,
+	ratingRankPosition,
 	playerAmount,
 	date,
 	totalMatches,
 }: PlayerHeaderProps) => {
-	const ratingRankPosition = getRankingPosByStat(
-		steamId,
-		playersRanking,
-		"rating2",
-	);
 	const rankColor = getRankingPositionColor(ratingRankPosition, playerAmount);
 	const isSeriesProfile = date && date !== "all";
 	return (

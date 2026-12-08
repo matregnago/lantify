@@ -1,5 +1,9 @@
 import "server-only";
-import type { PlayerMatchHistoryDTO, PlayerProfileDTO } from "@repo/contracts";
+import type {
+	PlayerMatchHistoryDTO,
+	PlayerProfileDTO,
+	PlayerStatRanksDTO,
+} from "@repo/contracts";
 import {
 	getAggregatedAdditiveCounters,
 	getPlayerClutches,
@@ -7,12 +11,18 @@ import {
 } from "@repo/database";
 import { computePlayerStatsFromCounters, safeDivide } from "@repo/stats";
 import { resolvePlayerIdentities } from "@repo/steam";
-import { mapPlayerMatchRecord, mapTeamRecord } from "../mappers";
+import { computePlayerStatRanks } from "@/lib/ranking";
 
-export async function getPlayerProfile(
+export type PlayerProfilePageData = {
+	profile: PlayerProfileDTO;
+	statRanks: PlayerStatRanksDTO;
+	playerAmount: number;
+};
+
+export async function getPlayerProfilePageData(
 	steamId: string,
 	filter?: { lanSlug?: string; map?: string; dateLabel?: string },
-): Promise<PlayerProfileDTO | null> {
+): Promise<PlayerProfilePageData | null> {
 	const normalizedDate =
 		filter?.dateLabel && filter.dateLabel !== "all"
 			? filter.dateLabel.trim()
@@ -24,41 +34,71 @@ export async function getPlayerProfile(
 		dateLabel: normalizedDate,
 	};
 
-	const [countersList, identities, historyRows, clutches] = await Promise.all([
-		getAggregatedAdditiveCounters({ steamId, ...scopeFilter }),
+	const [allCounters, identities, historyRows, clutches] = await Promise.all([
+		getAggregatedAdditiveCounters(scopeFilter),
 		resolvePlayerIdentities([steamId]),
 		getPlayerMatchHistoryRepo(steamId, scopeFilter),
 		getPlayerClutches(steamId, scopeFilter),
 	]);
 
-	const counters = countersList[0];
+	const counters = allCounters.find((c) => c.steamId === steamId);
 	if (!counters) return null;
 
-	const stats = computePlayerStatsFromCounters(counters);
+	const allPlayerStats = allCounters.map((c) => ({
+		steamId: c.steamId,
+		stats: computePlayerStatsFromCounters(c),
+	}));
+
+	const targetEntry = allPlayerStats.find((p) => p.steamId === steamId);
+	if (!targetEntry) return null;
+
+	const statRanks = computePlayerStatRanks(steamId, allPlayerStats);
 	const identity = identities.get(steamId);
 	const winRate = safeDivide(counters.matchesWon * 100, counters.matchesPlayed);
 
 	const matchHistory: PlayerMatchHistoryDTO[] = historyRows.map((row) => ({
-		...mapPlayerMatchRecord(row),
-		team: row.team ? mapTeamRecord(row.team) : null,
+		matchId: row.matchId,
+		killCount: row.killCount,
+		deathCount: row.deathCount,
+		killDeathRatio:
+			row.deathCount === 0
+				? row.killCount
+				: safeDivide(row.killCount, row.deathCount),
+		kast: row.kast,
+		hltvRating2: row.hltvRating2,
+		team: row.team
+			? {
+					id: row.team.id,
+					isWinner: row.team.isWinner,
+					score: row.team.score,
+				}
+			: null,
 		match: row.match
 			? {
 					id: row.match.id,
 					map: row.match.map,
 					date: row.match.playedAt.toISOString(),
-					teams: row.match.teams.map(mapTeamRecord),
+					teams: row.match.teams.map((t) => ({
+						id: t.id,
+						isWinner: t.isWinner,
+						score: t.score,
+					})),
 				}
 			: null,
 	}));
 
 	return {
-		steamId,
-		nickName: identity?.nickName ?? null,
-		avatarUrl: identity?.avatarUrl ?? null,
-		stats,
-		matchHistory,
-		clutches,
-		winRate,
-		totalRounds: counters.roundsPlayed,
+		profile: {
+			steamId,
+			nickName: identity?.nickName ?? null,
+			avatarUrl: identity?.avatarUrl ?? null,
+			stats: targetEntry.stats,
+			matchHistory,
+			clutches,
+			winRate,
+			totalRounds: counters.roundsPlayed,
+		},
+		statRanks,
+		playerAmount: allCounters.length,
 	};
 }

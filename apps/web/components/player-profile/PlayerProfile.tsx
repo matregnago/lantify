@@ -1,5 +1,5 @@
 "use client";
-import type { PlayerProfileDTO, PlayerRankingDTO } from "@repo/contracts";
+import type { PlayerProfileDTO, PlayerStatRanksDTO } from "@repo/contracts";
 import { ClutchesStats } from "./ClutchesStats";
 import { CompleteStats } from "./CompleteStats";
 import { MatchHistoryStats } from "./MatchHistoryStats";
@@ -8,14 +8,14 @@ import { PlayerHeader } from "./PlayerHeader";
 
 interface PlayerProfileProps {
 	profile: PlayerProfileDTO;
-	playersRanking: PlayerRankingDTO[];
+	statRanks: PlayerStatRanksDTO;
 	playerAmount: number;
 	date?: string;
 }
 
 export const PlayerProfile = ({
 	profile,
-	playersRanking,
+	statRanks,
 	playerAmount,
 	date,
 }: PlayerProfileProps) => {
@@ -24,8 +24,7 @@ export const PlayerProfile = ({
 			<PlayerHeader
 				avatarUrl={profile.avatarUrl}
 				nickName={profile.nickName}
-				playersRanking={playersRanking}
-				steamId={profile.steamId}
+				ratingRankPosition={statRanks.rating2 ?? 0}
 				playerAmount={playerAmount}
 				date={date}
 				totalMatches={profile.stats.totalMatches}
@@ -33,7 +32,7 @@ export const PlayerProfile = ({
 			<div className="flex flex-col gap-8">
 				<OverallStatsCard
 					profile={profile}
-					playersRanking={playersRanking}
+					statRanks={statRanks}
 					playerAmount={playerAmount}
 				/>
 				<CompleteStats profile={profile} />

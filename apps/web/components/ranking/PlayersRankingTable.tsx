@@ -1,5 +1,5 @@
 "use client";
-import type { PlayerRankingDTO } from "@repo/contracts";
+import type { RankingTableRowDTO } from "@repo/contracts";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
@@ -17,7 +17,7 @@ export const PlayersRankingTable = ({
 	playerAmount,
 	date,
 }: {
-	players: PlayerRankingDTO[];
+	players: RankingTableRowDTO[];
 	playerAmount: number;
 	date?: string;
 }) => {
@@ -71,16 +71,16 @@ export const PlayersRankingTable = ({
 								</div>
 							</TableCell>
 							<TableCell className="text-center tabular-nums">
-								{player.stats.rating2.toFixed(2)}
+								{player.rating2.toFixed(2)}
 							</TableCell>
 							<TableCell className="text-center tabular-nums">
-								{player.stats.killDeathRatio.toFixed(2)}
+								{player.killDeathRatio.toFixed(2)}
 							</TableCell>
 							<TableCell className="text-center tabular-nums">
-								{player.stats.averageDamagePerRound.toFixed(1)}
+								{player.averageDamagePerRound.toFixed(1)}
 							</TableCell>
 							<TableCell className="text-center tabular-nums">
-								{player.stats.totalMatches}
+								{player.totalMatches}
 							</TableCell>
 						</TableRow>
 					))}

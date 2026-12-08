@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { PlayerProfile } from "@/components/player-profile/PlayerProfile";
-import { getPlayerProfile } from "@/features/players/queries";
-import { getRanking } from "@/features/ranking/queries";
+import { getPlayerProfilePageData } from "@/features/players/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -15,21 +14,18 @@ export default async function ProfilePage({
 	const { id } = await params;
 	const { date } = await searchParams;
 
-	const [profileData, rankingData] = await Promise.all([
-		getPlayerProfile(id, { dateLabel: date }),
-		getRanking({ dateLabel: date }),
-	]);
+	const data = await getPlayerProfilePageData(id, { dateLabel: date });
 
-	if (!profileData) {
+	if (!data) {
 		notFound();
 	}
 
 	return (
 		<div className="py-12 mx-4">
 			<PlayerProfile
-				profile={profileData}
-				playersRanking={rankingData.players}
-				playerAmount={rankingData.playerAmount}
+				profile={data.profile}
+				statRanks={data.statRanks}
+				playerAmount={data.playerAmount}
 				date={date}
 			/>
 		</div>

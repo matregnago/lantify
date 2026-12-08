@@ -1,61 +1,15 @@
-import type { PlayerProfileDTO, PlayerRankingDTO } from "@repo/contracts";
-import { getRankingPosByStat, type Stat } from "@/lib/ranking";
+import type { PlayerProfileDTO, PlayerStatRanksDTO } from "@repo/contracts";
 import type { SubCategoryResolved } from "@/lib/subCategory";
 import { sc } from "@/lib/subCategory";
 import { colorByMaxValue } from "@/lib/value-tier";
-import { RankingPosition } from "../ranking/RankingPosition";
 import { Card } from "../ui/card";
 import { CircularChart } from "./CircularChart";
 import { Field } from "./Field";
 import { MainStatsProgress } from "./MainStatsProgress";
-import { ProgressStatus } from "./ProgressStatus";
-
-interface ProgressStatusRowProps {
-	statusName: string;
-	value: number;
-	formattedValue: string;
-	max: number;
-	stat: Stat;
-	steamId: string;
-	playersRanking: PlayerRankingDTO[];
-	playerAmount: number;
-}
-
-export const ProgressStatusRow = ({
-	statusName,
-	value,
-	formattedValue,
-	max,
-	stat,
-	playersRanking,
-	steamId,
-	playerAmount,
-}: ProgressStatusRowProps) => {
-	const rankingPosition = getRankingPosByStat(steamId, playersRanking, stat);
-
-	return (
-		<div className="flex flex-row gap-4 justify-center items-center">
-			<div className="flex-1">
-				<ProgressStatus
-					statusName={statusName}
-					value={value}
-					formattedValue={formattedValue}
-					max={max}
-				/>
-			</div>
-
-			<RankingPosition
-				isSmall
-				position={rankingPosition}
-				playerAmount={playerAmount}
-			/>
-		</div>
-	);
-};
 
 interface OverallStatsCardProps {
 	profile: PlayerProfileDTO;
-	playersRanking: PlayerRankingDTO[];
+	statRanks: PlayerStatRanksDTO;
 	playerAmount: number;
 }
 
@@ -312,7 +266,7 @@ const categoriesConfig: {
 
 export const OverallStatsCard = ({
 	profile,
-	playersRanking,
+	statRanks,
 	playerAmount,
 }: OverallStatsCardProps) => {
 	return (
@@ -326,12 +280,7 @@ export const OverallStatsCard = ({
 								name: category.name,
 								value: (profile.stats[category.scoreKey] as number) ?? 0,
 								playerAmount,
-								position: getRankingPosByStat(
-									profile.steamId,
-									playersRanking,
-									category.scoreKey,
-									false,
-								),
+								position: statRanks[category.scoreKey] ?? 0,
 								subCategories: category.subCategories.map((sub) => {
 									const rawValue = (profile.stats[sub.stat] as number) ?? 0;
 									const value = sub.valueTransform
@@ -345,12 +294,7 @@ export const OverallStatsCard = ({
 										min: sub.min ?? 0,
 										max: sub.max ?? 100,
 										stat: sub.stat,
-										position: getRankingPosByStat(
-											profile.steamId,
-											playersRanking,
-											sub.stat,
-											sub.invert ?? false,
-										),
+										position: statRanks[sub.stat] ?? 0,
 										invert: sub.invert,
 									};
 								}),

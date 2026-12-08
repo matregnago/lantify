@@ -76,14 +76,39 @@ export type PlayerMatchRecordDTO = {
 	heTeamDamage: number;
 };
 
-export type PlayerMatchHistoryDTO = PlayerMatchRecordDTO & {
-	team: TeamRecordDTO | null;
-	match:
-		| (MatchRecordDTO & {
-				teams: TeamRecordDTO[];
-		  })
-		| null;
+export type PlayerMatchHistoryTeamDTO = {
+	id: number;
+	isWinner: boolean;
+	score: number;
 };
+
+export type PlayerMatchHistoryDTO = {
+	matchId: string;
+	killCount: number;
+	deathCount: number;
+	killDeathRatio: number;
+	kast: number;
+	hltvRating2: number;
+	team: PlayerMatchHistoryTeamDTO | null;
+	match: {
+		id: string;
+		map: string;
+		date: string;
+		teams: PlayerMatchHistoryTeamDTO[];
+	} | null;
+};
+
+export type RankingTableRowDTO = {
+	steamId: string;
+	nickName: string | null;
+	avatarUrl: string | null;
+	rating2: number;
+	killDeathRatio: number;
+	averageDamagePerRound: number;
+	totalMatches: number;
+};
+
+export type PlayerStatRanksDTO = Partial<Record<keyof PlayerStatsDTO, number>>;
 
 export type PlayerRankingDTO = {
 	steamId: string;

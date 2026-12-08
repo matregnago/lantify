@@ -1,8 +1,18 @@
-import type { PlayerRankingDTO, PlayerStatsDTO } from "@repo/contracts";
+import type {
+	PlayerRankingDTO,
+	PlayerStatRanksDTO,
+	PlayerStatsDTO,
+} from "@repo/contracts";
 
 export type Stat = keyof PlayerStatsDTO;
+
+const INVERTED_RANKING_STATS = new Set<Stat>([
+	"openingDeathsPerRound",
+	"averageDeathPerRound",
+]);
+
 export function sortRankingByStat(
-	playersStats: PlayerRankingDTO[],
+	playersStats: Pick<PlayerRankingDTO, "steamId" | "stats">[],
 	statToSort: Stat,
 	invert?: boolean,
 ) {
@@ -29,7 +39,7 @@ export function sortRankingByStat(
 
 export function getRankingPosByStat(
 	steamId: string,
-	playersStats: PlayerRankingDTO[],
+	playersStats: Pick<PlayerRankingDTO, "steamId" | "stats">[],
 	statToSort: Stat,
 	invert?: boolean,
 ) {
@@ -58,20 +68,40 @@ export function getRankingPosByStat(
 	return 0;
 }
 
+export function computePlayerStatRanks(
+	steamId: string,
+	playersStats: Pick<PlayerRankingDTO, "steamId" | "stats">[],
+): PlayerStatRanksDTO {
+	const target = playersStats.find((p) => p.steamId === steamId);
+	if (!target) return {};
+
+	const ranks: PlayerStatRanksDTO = {};
+	for (const key of Object.keys(target.stats) as Stat[]) {
+		if (key === "steamId") continue;
+		ranks[key] = getRankingPosByStat(
+			steamId,
+			playersStats,
+			key,
+			INVERTED_RANKING_STATS.has(key),
+		);
+	}
+	return ranks;
+}
+
 export function getRankingPositionColor(
 	position: number,
 	playerAmount: number,
 ) {
-	if (position === 1) return "#f5c542"; // muted gold
-	if (position === 2) return "#cbd5e1"; // steel silver
-	if (position === 3) return "#d97745"; // soft bronze
+	if (position === 1) return "#f5c542";
+	if (position === 2) return "#cbd5e1";
+	if (position === 3) return "#d97745";
 
 	const p = position / playerAmount;
 
-	if (p <= 0.35) return "#22a06b"; // deep green
-	if (p <= 0.5) return "#3b82f6"; // calm blue
-	if (p <= 0.75) return "#6366f1"; // indigo
-	if (p <= 0.9) return "#64748b"; // slate
+	if (p <= 0.35) return "#22a06b";
+	if (p <= 0.5) return "#3b82f6";
+	if (p <= 0.75) return "#6366f1";
+	if (p <= 0.9) return "#64748b";
 
-	return "#334155"; // near-invisible
+	return "#334155";
 }

@@ -1,10 +1,10 @@
 import "server-only";
-import type { PlayerRankingDTO } from "@repo/contracts";
+import type { RankingTableRowDTO } from "@repo/contracts";
 import {
 	getAggregatedAdditiveCounters,
 	type StatsFilter,
 } from "@repo/database";
-import { computePlayerStatsFromCounters } from "@repo/stats";
+import { safeDivide } from "@repo/stats";
 import { resolvePlayerIdentities } from "@repo/steam";
 
 export type RankingFilter = {
@@ -16,7 +16,7 @@ export type RankingFilter = {
 };
 
 export type RankingPageData = {
-	players: PlayerRankingDTO[];
+	players: RankingTableRowDTO[];
 	playerAmount: number;
 	totalMatches: number;
 };
@@ -47,22 +47,24 @@ export async function getRanking(
 		filteredCounters.map((c) => c.steamId),
 	);
 
-	const players: PlayerRankingDTO[] = filteredCounters
+	const players: RankingTableRowDTO[] = filteredCounters
 		.map((c) => {
 			const identity = identities.get(c.steamId);
 			return {
 				steamId: c.steamId,
-				stats: computePlayerStatsFromCounters(c),
-				avatarUrl: identity?.avatarUrl ?? null,
 				nickName: identity?.nickName ?? null,
+				avatarUrl: identity?.avatarUrl ?? null,
+				rating2: safeDivide(c.rating2WeightedSum, c.roundsPlayed),
+				killDeathRatio:
+					c.deaths === 0 ? c.kills : safeDivide(c.kills, c.deaths),
+				averageDamagePerRound: safeDivide(c.healthDamage, c.roundsPlayed),
+				totalMatches: c.matchesPlayed,
 			};
 		})
-		.sort((a, b) => b.stats.rating2 - a.stats.rating2);
+		.sort((a, b) => b.rating2 - a.rating2);
 
 	const totalMatches =
-		players.length > 0
-			? Math.max(...players.map((p) => p.stats.totalMatches))
-			: 0;
+		players.length > 0 ? Math.max(...players.map((p) => p.totalMatches)) : 0;
 
 	return {
 		players,

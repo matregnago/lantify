@@ -7,7 +7,7 @@ import type {
 } from "@repo/contracts";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getPlayerDuelsByMonth } from "@/features/duels/actions";
 import { diffColor } from "@/lib/diff-color";
 import { colorByMaxValue } from "@/lib/value-tier";
@@ -25,16 +25,26 @@ import { SelectPlayer } from "./SelectPlayer";
 
 interface DuelsCompleteTableProps {
 	matchMapByMonth: Map<string, MatchSummaryDTO[]>;
+	initialPlayers: PlayerSummaryDTO[];
+	initialPlayerId: string | null;
+	initialDuels: DuelDTO[];
 }
 
 export const DuelsCompleteTable = ({
 	matchMapByMonth,
+	initialPlayers,
+	initialPlayerId,
+	initialDuels,
 }: DuelsCompleteTableProps) => {
 	const [selectedMatchMonth, setSelectedMatchMonth] = useState<string>("all");
-	const [selectedPlayer, setSelectedPlayer] = useState<string | null>(null);
-	const [playerDuels, setPlayerDuels] = useState<DuelDTO[]>([]);
-	const [playersInMonth, setPlayersInMonth] = useState<PlayerSummaryDTO[]>([]);
+	const [selectedPlayer, setSelectedPlayer] = useState<string | null>(
+		initialPlayerId,
+	);
+	const [playerDuels, setPlayerDuels] = useState<DuelDTO[]>(initialDuels);
+	const [playersInMonth, setPlayersInMonth] =
+		useState<PlayerSummaryDTO[]>(initialPlayers);
 	const [isLoading, setIsLoading] = useState<boolean>(false);
+	const skippedInitialFetch = useRef(false);
 
 	useEffect(() => {
 		if (
@@ -46,6 +56,16 @@ export const DuelsCompleteTable = ({
 	}, [selectedPlayer, playersInMonth]);
 
 	useEffect(() => {
+		if (
+			!skippedInitialFetch.current &&
+			selectedPlayer === initialPlayerId &&
+			selectedMatchMonth === "all"
+		) {
+			skippedInitialFetch.current = true;
+			return;
+		}
+
+		let cancelled = false;
 		const fetchDuels = async () => {
 			setIsLoading(true);
 			if (selectedPlayer) {
@@ -53,12 +73,19 @@ export const DuelsCompleteTable = ({
 					selectedPlayer,
 					selectedMatchMonth,
 				);
-				setPlayerDuels(duels);
+				if (!cancelled) {
+					setPlayerDuels(duels);
+				}
 			}
-			setIsLoading(false);
+			if (!cancelled) {
+				setIsLoading(false);
+			}
 		};
 		fetchDuels();
-	}, [selectedPlayer, selectedMatchMonth]);
+		return () => {
+			cancelled = true;
+		};
+	}, [selectedPlayer, selectedMatchMonth, initialPlayerId]);
 	const playerDuelTotal = useMemo(() => {
 		return playerDuels.reduce(
 			(total, duel) => total + duel.kills - duel.deaths,
