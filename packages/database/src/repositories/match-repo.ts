@@ -38,18 +38,38 @@ export async function listMatchesWithDetails(filter?: {
 	return db.query.matches.findMany({
 		where: conditions.length > 0 ? and(...conditions) : undefined,
 		orderBy: desc(s.matches.playedAt),
+		columns: {
+			id: true,
+			map: true,
+			playedAt: true,
+		},
 		with: {
-			lanEvent: true,
 			teams: {
 				orderBy: asc(s.matchTeams.letter),
+				columns: {
+					id: true,
+					matchId: true,
+					name: true,
+					isWinner: true,
+					score: true,
+					scoreFirstHalf: true,
+					scoreSecondHalf: true,
+					currentSide: true,
+				},
 				with: {
 					players: {
-						orderBy: [
-							desc(s.playerMatchStats.killCount),
-							desc(s.playerMatchStats.healthDamage),
-						],
+						columns: {
+							steamId: true,
+							nameInDemo: true,
+						},
 						with: {
-							player: true,
+							player: {
+								columns: {
+									steamNickname: true,
+									customNickname: true,
+									avatarUrl: true,
+								},
+							},
 						},
 					},
 				},

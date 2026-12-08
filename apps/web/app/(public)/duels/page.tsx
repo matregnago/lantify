@@ -1,13 +1,13 @@
-import type { MatchDTO } from "@repo/contracts";
+import type { MatchSummaryDTO } from "@repo/contracts";
 import { DuelsCompleteTable } from "@/components/duels/DuelsCompleteTable";
 import { getMatchesList } from "@/features/matches/queries";
 
 export const dynamic = "force-dynamic";
 
 export default async function DuelsPage() {
-	const matches: MatchDTO[] = await getMatchesList();
+	const matches: MatchSummaryDTO[] = await getMatchesList();
 
-	const matchMapByMonth = new Map<string, MatchDTO[]>();
+	const matchMapByMonth = new Map<string, MatchSummaryDTO[]>();
 
 	matches.forEach((match) => {
 		const month = new Date(match.date).toLocaleString("en-GB", {
@@ -18,7 +18,7 @@ export default async function DuelsPage() {
 		if (!matchMapByMonth.get(month)) {
 			matchMapByMonth.set(month, [match]);
 		} else {
-			const currentMatchList = matchMapByMonth.get(month) as MatchDTO[];
+			const currentMatchList = matchMapByMonth.get(month) as MatchSummaryDTO[];
 			matchMapByMonth.set(month, [...currentMatchList, match]);
 		}
 	});

@@ -1,10 +1,10 @@
 "use client";
 
-import type { PlayerDTO } from "@repo/contracts";
+import type { PlayerSummaryDTO } from "@repo/contracts";
 import { SeriesMatchup } from "./SeriesMatchup";
 
 type TeamSeries = {
-	players: PlayerDTO[];
+	players: PlayerSummaryDTO[];
 	score: number;
 };
 

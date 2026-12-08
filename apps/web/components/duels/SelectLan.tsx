@@ -1,6 +1,6 @@
 "use client";
 
-import type { MatchDTO, PlayerDTO } from "@repo/contracts";
+import type { MatchSummaryDTO, PlayerSummaryDTO } from "@repo/contracts";
 import { useEffect, useMemo } from "react";
 import {
 	Select,
@@ -11,10 +11,10 @@ import {
 } from "../ui/select";
 
 interface SelectLanProps {
-	matchMapByMonth: Map<string, MatchDTO[]>;
+	matchMapByMonth: Map<string, MatchSummaryDTO[]>;
 	selectedMatchMonth: string;
 	setSelectedMatchMonth: (month: string) => void;
-	setPlayersInMonth: (players: PlayerDTO[]) => void;
+	setPlayersInMonth: (players: PlayerSummaryDTO[]) => void;
 	disabled?: boolean;
 }
 
@@ -26,18 +26,18 @@ export const SelectLan = ({
 	disabled,
 }: SelectLanProps) => {
 	useEffect(() => {
-		const allMatches: MatchDTO[] =
+		const allMatches: MatchSummaryDTO[] =
 			selectedMatchMonth === "all"
 				? Array.from(matchMapByMonth.values()).flat()
 				: (matchMapByMonth.get(selectedMatchMonth) ?? []);
 
-		const playersMap = new Map<string, PlayerDTO>();
+		const playersMap = new Map<string, PlayerSummaryDTO>();
 
 		allMatches.forEach((m) => {
 			m.teams.forEach((t) => {
-				t.players?.forEach((p) => {
-					if (p?.steamId && !playersMap.has(p.steamId))
-						playersMap.set(p.steamId, p as PlayerDTO);
+				t.players.forEach((p) => {
+					if (p.steamId && !playersMap.has(p.steamId))
+						playersMap.set(p.steamId, p);
 				});
 			});
 		});

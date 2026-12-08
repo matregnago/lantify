@@ -1,5 +1,5 @@
 "use client";
-import type { PlayerDTO } from "@repo/contracts";
+import type { PlayerSummaryDTO } from "@repo/contracts";
 import Image from "next/image";
 import {
 	Select,
@@ -13,7 +13,7 @@ interface SelectPlayerProps {
 	selectedMatchMonth: string;
 	selectedPlayer: string | null;
 	setSelectedPlayer: (player: string) => void;
-	playersInMonth: PlayerDTO[];
+	playersInMonth: PlayerSummaryDTO[];
 }
 
 export const SelectPlayer = ({

@@ -1,6 +1,10 @@
 "use client";
 
-import type { DuelDTO, MatchDTO, PlayerDTO } from "@repo/contracts";
+import type {
+	DuelDTO,
+	MatchSummaryDTO,
+	PlayerSummaryDTO,
+} from "@repo/contracts";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -20,7 +24,7 @@ import { SelectLan } from "./SelectLan";
 import { SelectPlayer } from "./SelectPlayer";
 
 interface DuelsCompleteTableProps {
-	matchMapByMonth: Map<string, MatchDTO[]>;
+	matchMapByMonth: Map<string, MatchSummaryDTO[]>;
 }
 
 export const DuelsCompleteTable = ({
@@ -29,7 +33,7 @@ export const DuelsCompleteTable = ({
 	const [selectedMatchMonth, setSelectedMatchMonth] = useState<string>("all");
 	const [selectedPlayer, setSelectedPlayer] = useState<string | null>(null);
 	const [playerDuels, setPlayerDuels] = useState<DuelDTO[]>([]);
-	const [playersInMonth, setPlayersInMonth] = useState<PlayerDTO[]>([]);
+	const [playersInMonth, setPlayersInMonth] = useState<PlayerSummaryDTO[]>([]);
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 
 	useEffect(() => {

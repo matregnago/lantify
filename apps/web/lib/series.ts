@@ -1,12 +1,18 @@
-import type { MatchDTO, PlayerDTO } from "@repo/contracts";
+import type { MatchSummaryDTO, PlayerSummaryDTO } from "@repo/contracts";
 
-function pushUniquePlayers(target: PlayerDTO[], incoming: PlayerDTO[]) {
+function pushUniquePlayers(
+	target: PlayerSummaryDTO[],
+	incoming: PlayerSummaryDTO[],
+) {
 	incoming.forEach((p) => {
 		if (!target.some((tp) => tp.steamId === p.steamId)) target.push(p);
 	});
 }
 
-export function overlapCount(team: PlayerDTO[], roster: PlayerDTO[]) {
+export function overlapCount(
+	team: PlayerSummaryDTO[],
+	roster: PlayerSummaryDTO[],
+) {
 	const rosterIds = new Set(roster.map((p) => p.steamId));
 	let count = 0;
 	for (const p of team) if (rosterIds.has(p.steamId)) count++;
@@ -18,11 +24,11 @@ export function isStrongMatch(overlap: number, teamSize: number) {
 }
 
 type SeriesPlayers = {
-	teamA: { players: PlayerDTO[]; score: number };
-	teamB: { players: PlayerDTO[]; score: number };
+	teamA: { players: PlayerSummaryDTO[]; score: number };
+	teamB: { players: PlayerSummaryDTO[]; score: number };
 };
 
-export function findTeams(series: MatchDTO[]): SeriesPlayers {
+export function findTeams(series: MatchSummaryDTO[]): SeriesPlayers {
 	const firstMatch = series[0];
 	if (!firstMatch) throw new Error("findTeams: empty series");
 
@@ -30,8 +36,8 @@ export function findTeams(series: MatchDTO[]): SeriesPlayers {
 	const teamB0 = firstMatch.teams[1];
 	if (!teamA0 || !teamB0) throw new Error("findTeams: empty teams");
 
-	const playersA: PlayerDTO[] = teamA0.players?.slice() ?? [];
-	const playersB: PlayerDTO[] = teamB0.players?.slice() ?? [];
+	const playersA: PlayerSummaryDTO[] = teamA0.players.slice();
+	const playersB: PlayerSummaryDTO[] = teamB0.players.slice();
 
 	let scoreA = 0;
 	let scoreB = 0;

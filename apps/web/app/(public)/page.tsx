@@ -1,4 +1,4 @@
-import type { MatchDTO } from "@repo/contracts";
+import type { MatchSummaryDTO } from "@repo/contracts";
 import { MatchPreview } from "@/components/match-list/MatchPreview";
 import { SeriesPreview } from "@/components/match-list/SeriesPreview";
 import { getMatchesList } from "@/features/matches/queries";
@@ -7,9 +7,9 @@ import { findTeams } from "@/lib/series";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-	const matches: MatchDTO[] = await getMatchesList();
+	const matches: MatchSummaryDTO[] = await getMatchesList();
 
-	const matchMapByMonth = new Map<string, MatchDTO[]>();
+	const matchMapByMonth = new Map<string, MatchSummaryDTO[]>();
 
 	matches.forEach((match) => {
 		const month = new Date(match.date).toLocaleString("en-GB", {
@@ -20,7 +20,7 @@ export default async function Home() {
 		if (!matchMapByMonth.get(month)) {
 			matchMapByMonth.set(month, [match]);
 		} else {
-			const currentMatchList = matchMapByMonth.get(month) as MatchDTO[];
+			const currentMatchList = matchMapByMonth.get(month) as MatchSummaryDTO[];
 			matchMapByMonth.set(month, [...currentMatchList, match]);
 		}
 	});

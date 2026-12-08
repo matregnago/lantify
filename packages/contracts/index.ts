@@ -200,6 +200,20 @@ export type PlayerDTO = Required<Pick<PlayerMatchRecordDTO, "id">> &
 		steamNickname?: string | null;
 	};
 
+export type PlayerSummaryDTO = {
+	steamId: string;
+	name: string;
+	avatarUrl: string | null;
+};
+
+export type MatchTeamSummaryDTO = TeamRecordDTO & {
+	players: PlayerSummaryDTO[];
+};
+
+export type MatchSummaryDTO = MatchRecordDTO & {
+	teams: MatchTeamSummaryDTO[];
+};
+
 export type TeamDTO = TeamRecordDTO & {
 	players?: PlayerDTO[];
 };

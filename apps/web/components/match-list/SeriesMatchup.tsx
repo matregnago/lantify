@@ -1,14 +1,14 @@
 "use client";
 
-import type { PlayerDTO } from "@repo/contracts";
+import type { PlayerSummaryDTO } from "@repo/contracts";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { diffColor } from "@/lib/diff-color";
 import { Card } from "../ui/card";
 
 type SeriesMatchupProps = {
-	teamA: { players: PlayerDTO[]; score: number };
-	teamB: { players: PlayerDTO[]; score: number };
+	teamA: { players: PlayerSummaryDTO[]; score: number };
+	teamB: { players: PlayerSummaryDTO[]; score: number };
 	date: string;
 	avatarSize?: 28 | 32 | number;
 	className?: string;

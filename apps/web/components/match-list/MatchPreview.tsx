@@ -1,5 +1,9 @@
 "use client";
-import type { MatchDTO, PlayerDTO, TeamDTO } from "@repo/contracts";
+import type {
+	MatchSummaryDTO,
+	MatchTeamSummaryDTO,
+	PlayerSummaryDTO,
+} from "@repo/contracts";
 import { Calendar } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -13,9 +17,9 @@ export const MatchPreview = ({
 	teamA0,
 	teamB0,
 }: {
-	match: MatchDTO;
-	teamA0: PlayerDTO[];
-	teamB0: PlayerDTO[];
+	match: MatchSummaryDTO;
+	teamA0: PlayerSummaryDTO[];
+	teamB0: PlayerSummaryDTO[];
 }) => {
 	const router = useRouter();
 	const firstTeam = match.teams[0];
@@ -36,8 +40,8 @@ export const MatchPreview = ({
 	const t2StrongA = isStrongMatch(t2A, p2.length);
 	const t2StrongB = isStrongMatch(t2B, p2.length);
 
-	let teamA: TeamDTO | undefined;
-	let teamB: TeamDTO | undefined;
+	let teamA: MatchTeamSummaryDTO | undefined;
+	let teamB: MatchTeamSummaryDTO | undefined;
 
 	if (t1StrongA && t2StrongB) {
 		teamA = match.teams[0];

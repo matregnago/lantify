@@ -2,22 +2,24 @@ import "server-only";
 import type {
 	ClutchDTO,
 	MatchDataDTO,
-	MatchDTO,
+	MatchSummaryDTO,
 	TeamDTO,
 } from "@repo/contracts";
-import { getMatchFullById, listMatchesWithDetails } from "@repo/database";
+import {
+	getMatchFullById,
+	listMatchesWithDetails,
+	resolveDisplayName,
+} from "@repo/database";
 import {
 	type ResolvedPlayerIdentity,
 	resolvePlayerIdentities,
 } from "@repo/steam";
 import { mapDuelRow, mapPlayerRowToDTO, mapTeamRecord } from "../mappers";
 
-type ListedMatchRow = Awaited<
-	ReturnType<typeof listMatchesWithDetails>
->[number];
+type FullMatchRow = NonNullable<Awaited<ReturnType<typeof getMatchFullById>>>;
 
 function mapTeamRowToDTO(
-	team: ListedMatchRow["teams"][number],
+	team: FullMatchRow["teams"][number],
 	identities: Map<string, ResolvedPlayerIdentity>,
 ): TeamDTO {
 	return {
@@ -32,7 +34,7 @@ export async function getMatchesList(filter?: {
 	lanEventId?: number;
 	lanSlug?: string;
 	map?: string;
-}): Promise<MatchDTO[]> {
+}): Promise<MatchSummaryDTO[]> {
 	const matches = await listMatchesWithDetails(filter);
 	const steamIds = matches.flatMap((m) =>
 		m.teams.flatMap((t) => t.players.map((p) => p.steamId)),
@@ -43,7 +45,18 @@ export async function getMatchesList(filter?: {
 		id: match.id,
 		map: match.map,
 		date: match.playedAt.toISOString(),
-		teams: match.teams.map((t) => mapTeamRowToDTO(t, identities)),
+		teams: match.teams.map((t) => ({
+			...mapTeamRecord(t),
+			players: t.players.map((p) => {
+				const identity = identities.get(p.steamId);
+				return {
+					steamId: p.steamId,
+					name:
+						identity?.nickName ?? resolveDisplayName(p.player, p.nameInDemo),
+					avatarUrl: identity?.avatarUrl ?? p.player?.avatarUrl ?? null,
+				};
+			}),
+		})),
 	}));
 }
 
