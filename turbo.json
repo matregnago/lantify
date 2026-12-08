@@ -1,14 +1,6 @@
 {
 	"$schema": "https://turborepo.com/schema.json",
-	"globalEnv": [
-		"NODE_ENV",
-		"DATABASE_URL",
-		"STEAM_API_KEY",
-		"ADMIN_STEAM_IDS",
-		"SESSION_SECRET",
-		"REVALIDATE_SECRET",
-		"APP_URL"
-	],
+	"globalEnv": ["NODE_ENV", "DATABASE_URL", "STEAM_API_KEY"],
 	"ui": "tui",
 	"tasks": {
 		"build": {

@@ -1,4 +1,4 @@
-import { colorByMaxValue } from "@/lib/color-by-max-value";
+import { colorByMaxValue } from "@/lib/value-tier";
 import { Progress } from "../ui/progress";
 
 interface ProgressStatusProps {

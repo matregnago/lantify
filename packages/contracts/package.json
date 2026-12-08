@@ -9,11 +9,7 @@
 	},
 	"exports": {
 		".": "./index.ts",
-		"./enums": "./enums.ts",
-		"./schemas": "./schemas.ts"
-	},
-	"dependencies": {
-		"zod": "^3.24.2"
+		"./enums": "./enums.ts"
 	},
 	"devDependencies": {
 		"@repo/typescript-config": "workspace:*",

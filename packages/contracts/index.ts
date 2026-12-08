@@ -2,7 +2,6 @@ import type { WeaponName, WeaponType } from "./enums";
 
 export type { WeaponName, WeaponType };
 export * from "./enums";
-export * from "./schemas";
 
 export type MatchRecordDTO = {
 	id: string;
@@ -233,45 +232,4 @@ export type MatchDataDTO = MatchRecordDTO & {
 	teams: TeamDTO[];
 	duels: DuelDTO[];
 	clutches: ClutchDTO[];
-};
-
-// --- v2 Domain Contracts ---
-
-export type PlayerIdentityDTO = {
-	steamId: string;
-	steamNickname: string;
-	customNickname: string | null;
-	displayName: string;
-	avatarUrl: string | null;
-	profileSyncedAt: string | null;
-};
-
-export type LanEventDTO = {
-	id: number;
-	slug: string;
-	name: string;
-	startedAt: string;
-	endedAt: string;
-	matchCount?: number;
-};
-
-export type SeriesDTO = {
-	id: number;
-	lanEventId: number;
-	name: string | null;
-	teamAName: string;
-	teamBName: string;
-	teamAScore: number;
-	teamBScore: number;
-	playedAt: string;
-};
-
-export type PlayerWeaponStatsDTO = {
-	weaponName: string;
-	weaponType: string;
-	kills: number;
-	headshots: number;
-	damage: number;
-	shotsFired: number;
-	shotsHit: number;
 };

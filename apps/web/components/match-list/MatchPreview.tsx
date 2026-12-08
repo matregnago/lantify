@@ -3,10 +3,9 @@ import type { MatchDTO, PlayerDTO, TeamDTO } from "@repo/contracts";
 import { Calendar } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { isStrongMatch, overlapCount } from "@/lib/api/series";
 import { formatDate } from "@/lib/format-date";
-import { MapIcons } from "@/lib/map-icons";
-import { MapName } from "@/lib/map-name";
+import { MapIcons, MapName } from "@/lib/maps";
+import { isStrongMatch, overlapCount } from "@/lib/series";
 import { Card } from "../ui/card";
 
 export const MatchPreview = ({

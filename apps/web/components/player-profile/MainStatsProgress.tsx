@@ -1,10 +1,10 @@
+import { getStatPercentage } from "@repo/stats";
 import { useState } from "react";
 import {
 	Collapsible,
 	CollapsibleContent,
 	CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { getStatPercentage } from "@/lib/get-stat-percentage";
 import type { Stat } from "@/lib/ranking";
 import { RankingPosition } from "../ranking/RankingPosition";
 import { ProgressStatus } from "./ProgressStatus";

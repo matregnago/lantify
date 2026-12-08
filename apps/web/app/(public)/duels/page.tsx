@@ -1,11 +1,11 @@
 import type { MatchDTO } from "@repo/contracts";
 import { DuelsCompleteTable } from "@/components/duels/DuelsCompleteTable";
-import { listMatchesWithPlayers } from "@/lib/api/match";
+import { getMatchesList } from "@/features/matches/queries";
 
 export const dynamic = "force-dynamic";
 
 export default async function DuelsPage() {
-	const matches: MatchDTO[] = await listMatchesWithPlayers();
+	const matches: MatchDTO[] = await getMatchesList();
 
 	const matchMapByMonth = new Map<string, MatchDTO[]>();
 

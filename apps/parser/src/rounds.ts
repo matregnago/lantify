@@ -1,19 +1,28 @@
-import type { DemoFile, NewRound } from "./types.js";
+import type { DemoFile, NewRound } from "./types";
 
-export const createRounds = (data: DemoFile, matchId: string) => {
-	const rounds: NewRound[] = [];
+export function createRounds(
+	data: DemoFile,
+	matchId: string,
+	teamAId: number,
+	teamBId: number,
+	pistolRoundNumbers: Set<number>,
+): NewRound[] {
+	return data.rounds.map((round) => {
+		const winnerTeamId =
+			round.winnerName === round.teamAName ? teamAId : teamBId;
 
-	for (const round of data.rounds) {
-		rounds.push({
+		return {
 			matchId,
 			number: round.number,
+			isPistol: pistolRoundNumbers.has(round.number),
 			startTick: round.startTick,
 			freezeTimeEndTick: round.freezeTimeEndTick,
 			endTick: round.endTick,
 			endOfficiallyTick: round.endOfficiallyTick,
 			overtimeNumber: round.overtimeNumber,
-			teamAName: round.teamAName,
-			teamBName: round.teamBName,
+			teamAId,
+			teamBId,
+			winnerTeamId,
 			teamAScore: round.teamAScore,
 			teamBScore: round.teamBScore,
 			teamASide: round.teamASide,
@@ -24,14 +33,11 @@ export const createRounds = (data: DemoFile, matchId: string) => {
 			teamBMoneySpent: round.teamBmoneySpent,
 			teamAEconomyType: round.teamAEconomyType,
 			teamBEconomyType: round.teamBEconomyType,
-			duration: round.duration,
-			endReason: round.endReason,
-			winnerName: round.winnerName,
-			winnerSide: round.winnerSide,
 			teamAStartMoney: round.teamAStartMoney,
 			teamBStartMoney: round.teamBStartMoney,
-		});
-	}
-
-	return rounds;
-};
+			duration: round.duration,
+			endReason: round.endReason,
+			winnerSide: round.winnerSide,
+		};
+	});
+}

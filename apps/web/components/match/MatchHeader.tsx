@@ -3,9 +3,7 @@ import type { MatchDTO } from "@repo/contracts";
 import { Calendar } from "lucide-react";
 import Image from "next/image";
 import { formatDate } from "@/lib/format-date";
-import { MapIcons } from "@/lib/map-icons";
-import { MapImages } from "@/lib/map-images";
-import { MapName } from "@/lib/map-name";
+import { MapIcons, MapImages, MapName } from "@/lib/maps";
 
 const HeaderCard = ({ children }: { children: React.ReactNode }) => {
 	return <div className="bg-card p-4 rounded-lg">{children}</div>;
@@ -20,7 +18,7 @@ export const MatchHeader = ({ match }: { match: MatchDTO }) => {
 	return (
 		<div className="relative overflow-hidden rounded-lg h-72">
 			<Image
-				src={MapImages[match.map] || "/default-map.jpg"}
+				src={MapImages[match.map] || "/default.jpeg"}
 				alt={match.map}
 				fill
 				className="object-cover blur-xs absolute inset-0"
@@ -54,7 +52,7 @@ export const MatchHeader = ({ match }: { match: MatchDTO }) => {
 					<HeaderCard>
 						<div className="flex flex-row gap-3 items-center justify-center">
 							<Image
-								src={MapIcons[match.map] || "/default-logo.jpeg"}
+								src={MapIcons[match.map] || "/default.jpeg"}
 								alt={match.map}
 								width={36}
 								height={36}

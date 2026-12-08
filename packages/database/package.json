@@ -7,20 +7,22 @@
 		"db:migrate": "drizzle-kit migrate",
 		"db:studio": "drizzle-kit studio",
 		"generate": "drizzle-kit generate",
+		"check-types": "tsc --noEmit",
 		"dev": "drizzle-kit studio"
 	},
 	"exports": {
 		".": "./src/index.ts",
-		"./schema": "./src/db/schema.ts"
+		"./schema": "./src/db/schema.ts",
+		"./repositories": "./src/repositories/index.ts"
 	},
 	"devDependencies": {
 		"@repo/typescript-config": "*",
 		"@types/pg": "^8.15.6",
 		"drizzle-kit": "^0.31.8",
-		"tsx": "^4.21.0",
 		"typescript": "latest"
 	},
 	"dependencies": {
+		"@repo/stats": "workspace:*",
 		"dotenv": "^17.2.3",
 		"drizzle-orm": "^0.45.0",
 		"pg": "^8.16.3"

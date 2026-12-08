@@ -3,8 +3,7 @@ import type { PlayerMatchHistoryDTO } from "@repo/contracts";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { formatDate } from "@/lib/format-date";
-import { MapIcons } from "@/lib/map-icons";
-import { MapName } from "@/lib/map-name";
+import { MapIcons, MapName } from "@/lib/maps";
 import {
 	Table,
 	TableBody,

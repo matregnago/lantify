@@ -1,8 +1,8 @@
 import type { PlayerProfileDTO, PlayerRankingDTO } from "@repo/contracts";
-import { colorByMaxValue } from "@/lib/color-by-max-value";
 import { getRankingPosByStat, type Stat } from "@/lib/ranking";
 import type { SubCategoryResolved } from "@/lib/subCategory";
 import { sc } from "@/lib/subCategory";
+import { colorByMaxValue } from "@/lib/value-tier";
 import { RankingPosition } from "../ranking/RankingPosition";
 import { Card } from "../ui/card";
 import { CircularChart } from "./CircularChart";

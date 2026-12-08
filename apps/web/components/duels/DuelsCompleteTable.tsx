@@ -4,9 +4,9 @@ import type { DuelDTO, MatchDTO, PlayerDTO } from "@repo/contracts";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { getPlayerDuelsByMonth } from "@/lib/api/player";
-import { colorByMaxValue } from "@/lib/color-by-max-value";
+import { getPlayerDuelsByMonth } from "@/features/duels/actions";
 import { diffColor } from "@/lib/diff-color";
+import { colorByMaxValue } from "@/lib/value-tier";
 import {
 	Table,
 	TableBody,
@@ -45,9 +45,10 @@ export const DuelsCompleteTable = ({
 		const fetchDuels = async () => {
 			setIsLoading(true);
 			if (selectedPlayer) {
-				const duels = (
-					await getPlayerDuelsByMonth(selectedPlayer, selectedMatchMonth)
-				).map((d) => d.player_duels);
+				const duels = await getPlayerDuelsByMonth(
+					selectedPlayer,
+					selectedMatchMonth,
+				);
 				setPlayerDuels(duels);
 			}
 			setIsLoading(false);

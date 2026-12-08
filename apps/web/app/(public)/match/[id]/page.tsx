@@ -9,7 +9,7 @@ import { TeamHeader } from "@/components/match/TeamHeader";
 import { TeamTable } from "@/components/match/TeamTable";
 import { UtilityTable } from "@/components/match/UtilityTable";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { getMatchData } from "@/lib/api/match";
+import { getMatchDetail } from "@/features/matches/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +20,7 @@ export default async function MatchPage({
 }) {
 	const { id } = await params;
 
-	const match = await getMatchData(id);
+	const match = await getMatchDetail(id);
 
 	if (!match) {
 		notFound();

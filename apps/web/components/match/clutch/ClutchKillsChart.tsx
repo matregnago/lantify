@@ -1,6 +1,5 @@
 import type { ClutchDTO } from "@repo/contracts";
-import { colorByMaxValue } from "@/lib/color-by-max-value";
-import { labelByMaxValue } from "@/lib/label-by-max-value";
+import { colorByMaxValue, labelByMaxValue } from "@/lib/value-tier";
 import { CircularChart } from "../../player-profile/CircularChart";
 import { ClutchKillToolTip } from "./ClutchKillToolTip";
 

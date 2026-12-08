@@ -1,5 +1,5 @@
+import { STATS_MIN_MAX_VALUES } from "@repo/stats";
 import type { Stat } from "./ranking";
-import { STATS_MIN_MAX_VALUES } from "./stats-max-min-values";
 
 type StatRange = { min: number; max: number };
 

@@ -1,20 +1,22 @@
-import type { WeaponName, WeaponType } from "@akiver/cs-demo-analyzer";
+import type { WeaponName, WeaponType } from "@repo/contracts/enums";
 import type * as schema from "@repo/database/schema";
 
 export type NewMatch = typeof schema.matches.$inferInsert;
-export type NewTeam = typeof schema.teams.$inferInsert;
-export type NewPlayer = typeof schema.players.$inferInsert;
+export type NewMatchTeam = typeof schema.matchTeams.$inferInsert;
+export type NewPlayerMatchStats = typeof schema.playerMatchStats.$inferInsert;
+export type NewPlayerMatchWeaponStats =
+	typeof schema.playerMatchWeaponStats.$inferInsert;
 export type NewDuel = typeof schema.playerDuels.$inferInsert;
 export type NewClutch = typeof schema.clutches.$inferInsert;
 export type NewKill = typeof schema.kills.$inferInsert;
 export type NewRound = typeof schema.rounds.$inferInsert;
-export type NewDamage = typeof schema.damages.$inferInsert;
 
 export type DemoFile = {
 	checksum: string;
 	date: string;
 	mapName: string;
 	demoFileName: string;
+	tickrate?: number;
 	teamA: DemoTeam;
 	teamB: DemoTeam;
 	winner: DemoTeam;
@@ -107,6 +109,7 @@ export interface DemoRound {
 	teamAStartMoney: number;
 	teamBStartMoney: number;
 }
+
 export type DemoClutch = {
 	frame: number;
 	tick: number;
@@ -135,7 +138,7 @@ export interface DemoPlayer {
 	rank: number;
 	oldRank: number;
 	winCount: number;
-	crosshairShareCode: string;
+	crosshairShareCode: string | null;
 	color: number;
 	inspectWeaponCount: number;
 	killCount: number;
@@ -150,21 +153,6 @@ export interface DemoPlayer {
 	utilityDamage: number;
 	headshotCount: number;
 	headshotPercent: number;
-	oneVsOneCount: number;
-	oneVsOneWonCount: number;
-	oneVsOneLostCount: number;
-	oneVsTwoCount: number;
-	oneVsTwoWonCount: number;
-	oneVsTwoLostCount: number;
-	oneVsThreeCount: number;
-	oneVsThreeWonCount: number;
-	oneVsThreeLostCount: number;
-	oneVsFourCount: number;
-	oneVsFourWonCount: number;
-	oneVsFourLostCount: number;
-	oneVsFiveCount: number;
-	oneVsFiveWonCount: number;
-	oneVsFiveLostCount: number;
 	hostageRescuedCount: number;
 	averageKillPerRound: number;
 	averageDeathPerRound: number;
@@ -207,24 +195,11 @@ export interface DemoShot {
 	weaponName: WeaponName;
 	weaponId: string;
 	projectileId: number;
-	x: number;
-	y: number;
-	z: number;
 	playerName: string;
 	playerSteamId: string;
 	playerTeamName: string;
 	playerSide: number;
 	isPlayerControllingBot: boolean;
-	playerVelocityX: number;
-	playerVelocityY: number;
-	playerVelocityZ: number;
-	yaw: number;
-	pitch: number;
-	recoilIndex: number;
-	aimPunchAngleX: number;
-	aimPunchAngleY: number;
-	viewPunchAngleX: number;
-	viewPunchAngleY: number;
 }
 
 export interface DemoDamage {

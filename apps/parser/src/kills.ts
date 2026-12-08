@@ -1,52 +1,41 @@
-import type { DemoFile, NewKill } from "./types.js";
+import type { DemoFile, NewKill } from "./types";
 
-export const createKills = (data: DemoFile, matchId: string) => {
-	const kills: NewKill[] = [];
-	for (const kill of data.kills) {
-		kills.push({
+export function createKills(
+	data: DemoFile,
+	matchId: string,
+	openingKillIndices: Set<number>,
+): NewKill[] {
+	return data.kills.map((kill, index) => {
+		const assisterSteamId =
+			kill.assisterSteamId && kill.assisterSteamId !== "0"
+				? kill.assisterSteamId
+				: null;
+
+		return {
 			matchId,
 			roundNumber: kill.roundNumber,
 			tick: kill.tick,
 			weaponType: kill.weaponType,
 			weaponName: kill.weaponName,
-			killerName: kill.killerName,
 			killerSteamId: kill.killerSteamId,
 			killerSide: kill.killerSide,
-			killerTeamName: kill.killerTeamName,
-			killerX: kill.killerX,
-			killerY: kill.killerY,
-			killerZ: kill.killerZ,
-			isKillerAirborne: kill.is_killer_airborne,
-			isKillerBlinded: kill.is_killer_blinded,
-			isKillerControllingBot: kill.isKillerControllingBot,
-			victimName: kill.victimName,
 			victimSteamId: kill.victimSteamId,
 			victimSide: kill.victimSide,
-			victimTeamName: kill.victimTeamName,
-			victimX: kill.victimX,
-			victimY: kill.victimY,
-			victimZ: kill.victimZ,
-			isVictimAirborne: kill.is_victim_airborne,
-			isVictimBlinded: kill.is_victim_blinded,
-			isVictimControllingBot: kill.isVictimControllingBot,
-			isVictimInspectingWeapon: kill.isVictimInspectingWeapon,
-			assisterName: kill.assisterName,
-			assisterSteamId: kill.assisterSteamId,
-			assisterSide: kill.assisterSide,
-			assisterTeamName: kill.assisterTeamName,
-			assisterX: kill.assisterX,
-			assisterY: kill.assisterY,
-			assisterZ: kill.assisterZ,
-			isAssisterControllingBot: kill.isAssisterControllingBot,
-			isAssistedFlash: kill.isAssistedFlash,
+			assisterSteamId,
+			assisterSide: assisterSteamId ? (kill.assisterSide ?? null) : null,
+			isAssistedFlash: Boolean(kill.isAssistedFlash),
 			isHeadshot: kill.isHeadshot,
 			penetratedObjects: kill.penetratedObjects,
 			isThroughSmoke: kill.isThroughSmoke,
 			isNoScope: kill.isNoScope,
+			isKillerAirborne: kill.is_killer_airborne,
+			isKillerBlinded: kill.is_killer_blinded,
+			isVictimAirborne: kill.is_victim_airborne,
+			isVictimBlinded: kill.is_victim_blinded,
+			isOpeningKill: openingKillIndices.has(index),
 			isTradeKill: kill.isTradeKill,
 			isTradeDeath: kill.isTradeDeath,
 			distance: kill.distance,
-		});
-	}
-	return kills;
-};
+		};
+	});
+}

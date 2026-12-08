@@ -1,25 +1,4 @@
-import {
-	and,
-	asc,
-	avg,
-	count,
-	countDistinct,
-	DrizzleQueryError,
-	desc,
-	eq,
-	gt,
-	gte,
-	inArray,
-	isNotNull,
-	lte,
-	ne,
-	or,
-	SQL,
-	sql,
-	sum,
-} from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
-import * as pgCore from "drizzle-orm/pg-core";
 import { Pool } from "pg";
 import * as schema from "./db/schema";
 
@@ -27,11 +6,12 @@ export type Database = NodePgDatabase<typeof schema>;
 
 const globalForDb = globalThis as unknown as {
 	__lantifyPgPool?: Pool;
-	__lantifyDb?: Database;
 };
 
+let cachedDb: Database | undefined;
+
 export function getDb(): Database {
-	if (!globalForDb.__lantifyDb) {
+	if (!cachedDb) {
 		const connectionString = process.env.DATABASE_URL;
 		if (!connectionString) {
 			throw new Error("DATABASE_URL is not set");
@@ -43,9 +23,9 @@ export function getDb(): Database {
 				max: 10,
 			});
 		globalForDb.__lantifyPgPool = pool;
-		globalForDb.__lantifyDb = drizzle(pool, { schema });
+		cachedDb = drizzle(pool, { schema });
 	}
-	return globalForDb.__lantifyDb;
+	return cachedDb;
 }
 
 export const db: Database = new Proxy({} as Database, {
@@ -56,26 +36,4 @@ export const db: Database = new Proxy({} as Database, {
 	},
 });
 
-export const alias = pgCore.alias;
-export const unionAll = pgCore.unionAll;
-
-export {
-	eq,
-	asc,
-	desc,
-	avg,
-	sum,
-	sql,
-	count,
-	and,
-	inArray,
-	countDistinct,
-	gte,
-	lte,
-	ne,
-	isNotNull,
-	gt,
-	or,
-	SQL,
-	DrizzleQueryError,
-};
+export * from "./repositories";

@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PlayersRankingTable } from "@/components/ranking/PlayersRankingTable";
-import { getPlayerAmount, getPlayersRankingData } from "@/lib/api/player";
-import { sortRankingByStat } from "@/lib/ranking";
+import { getRanking } from "@/features/ranking/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -14,17 +13,13 @@ export default async function SeriesRankingPage({
 	const { date: rawDate } = await params;
 	const date = decodeURIComponent(rawDate);
 
-	let rankingData = await getPlayersRankingData(date);
+	const { players, playerAmount, totalMatches } = await getRanking({
+		dateLabel: date,
+	});
 
-	if (!rankingData) {
+	if (!players) {
 		notFound();
 	}
-
-	rankingData = sortRankingByStat(rankingData, "rating2");
-	const playerAmount = await getPlayerAmount(date);
-	const totalMatches = Math.max(
-		...rankingData.map((p) => p.stats.totalMatches ?? 0),
-	);
 
 	return (
 		<div className="max-w-7xl mx-auto my-12">
@@ -54,7 +49,7 @@ export default async function SeriesRankingPage({
 
 			<div className="flex flex-col w-full">
 				<PlayersRankingTable
-					players={rankingData}
+					players={players}
 					playerAmount={playerAmount}
 					date={date}
 				/>

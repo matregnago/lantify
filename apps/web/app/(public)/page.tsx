@@ -1,13 +1,13 @@
 import type { MatchDTO } from "@repo/contracts";
 import { MatchPreview } from "@/components/match-list/MatchPreview";
 import { SeriesPreview } from "@/components/match-list/SeriesPreview";
-import { listMatchesWithPlayers } from "@/lib/api/match";
-import { findTeams } from "@/lib/api/series";
+import { getMatchesList } from "@/features/matches/queries";
+import { findTeams } from "@/lib/series";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-	const matches: MatchDTO[] = await listMatchesWithPlayers();
+	const matches: MatchDTO[] = await getMatchesList();
 
 	const matchMapByMonth = new Map<string, MatchDTO[]>();
 
@@ -24,15 +24,11 @@ export default async function Home() {
 			matchMapByMonth.set(month, [...currentMatchList, match]);
 		}
 	});
-	const matchMapEntries = await Promise.all(
-		Array.from(matchMapByMonth.entries()).map(async ([month, matchList]) => {
-			const seriesTeam = await findTeams(matchList);
-
-			return {
-				month,
-				matchList,
-				seriesTeam,
-			};
+	const matchMapEntries = Array.from(matchMapByMonth.entries()).map(
+		([month, matchList]) => ({
+			month,
+			matchList,
+			seriesTeam: findTeams(matchList),
 		}),
 	);
 

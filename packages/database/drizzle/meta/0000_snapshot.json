@@ -1,33 +1,482 @@
 {
-	"id": "36b2b2cb-b7fc-415f-a436-58fa44302116",
+	"id": "b056339d-63ab-4ce7-8774-1605ba6fee2f",
 	"prevId": "00000000-0000-0000-0000-000000000000",
 	"version": "7",
 	"dialect": "postgresql",
 	"tables": {
-		"public.match": {
-			"name": "match",
+		"public.clutch": {
+			"name": "clutch",
 			"schema": "",
 			"columns": {
 				"id": {
 					"name": "id",
-					"type": "varchar(255)",
+					"type": "integer",
 					"primaryKey": true,
-					"notNull": true
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "clutch_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
 				},
-				"map": {
-					"name": "map",
-					"type": "varchar(255)",
+				"match_id": {
+					"name": "match_id",
+					"type": "varchar(64)",
 					"primaryKey": false,
 					"notNull": true
 				},
-				"date": {
-					"name": "date",
-					"type": "date",
+				"round_number": {
+					"name": "round_number",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"opponent_count": {
+					"name": "opponent_count",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"has_won": {
+					"name": "has_won",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"clutcher_steam_id": {
+					"name": "clutcher_steam_id",
+					"type": "varchar(32)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"clutcher_survived": {
+					"name": "clutcher_survived",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"clutcher_kill_count": {
+					"name": "clutcher_kill_count",
+					"type": "smallint",
 					"primaryKey": false,
 					"notNull": true
 				}
 			},
-			"indexes": {},
+			"indexes": {
+				"clutch_match_idx": {
+					"name": "clutch_match_idx",
+					"columns": [
+						{
+							"expression": "match_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"clutch_player_idx": {
+					"name": "clutch_player_idx",
+					"columns": [
+						{
+							"expression": "clutcher_steam_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"clutch_match_id_match_id_fk": {
+					"name": "clutch_match_id_match_id_fk",
+					"tableFrom": "clutch",
+					"tableTo": "match",
+					"columnsFrom": ["match_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"clutch_clutcher_steam_id_player_steam_id_fk": {
+					"name": "clutch_clutcher_steam_id_player_steam_id_fk",
+					"tableFrom": "clutch",
+					"tableTo": "player",
+					"columnsFrom": ["clutcher_steam_id"],
+					"columnsTo": ["steam_id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.kill": {
+			"name": "kill",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "kill_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"match_id": {
+					"name": "match_id",
+					"type": "varchar(64)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"round_number": {
+					"name": "round_number",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"tick": {
+					"name": "tick",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"weapon_type": {
+					"name": "weapon_type",
+					"type": "varchar(32)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"weapon_name": {
+					"name": "weapon_name",
+					"type": "varchar(64)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"killer_steam_id": {
+					"name": "killer_steam_id",
+					"type": "varchar(32)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"killer_side": {
+					"name": "killer_side",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"victim_steam_id": {
+					"name": "victim_steam_id",
+					"type": "varchar(32)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"victim_side": {
+					"name": "victim_side",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"assister_steam_id": {
+					"name": "assister_steam_id",
+					"type": "varchar(32)",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"assister_side": {
+					"name": "assister_side",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"is_assisted_flash": {
+					"name": "is_assisted_flash",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"is_headshot": {
+					"name": "is_headshot",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"penetrated_objects": {
+					"name": "penetrated_objects",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"is_through_smoke": {
+					"name": "is_through_smoke",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"is_no_scope": {
+					"name": "is_no_scope",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"is_killer_airborne": {
+					"name": "is_killer_airborne",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"is_killer_blinded": {
+					"name": "is_killer_blinded",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"is_victim_airborne": {
+					"name": "is_victim_airborne",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"is_victim_blinded": {
+					"name": "is_victim_blinded",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"is_opening_kill": {
+					"name": "is_opening_kill",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"is_trade_kill": {
+					"name": "is_trade_kill",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"is_trade_death": {
+					"name": "is_trade_death",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"distance": {
+					"name": "distance",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"kill_match_round_tick_idx": {
+					"name": "kill_match_round_tick_idx",
+					"columns": [
+						{
+							"expression": "match_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "round_number",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "tick",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"kill_killer_idx": {
+					"name": "kill_killer_idx",
+					"columns": [
+						{
+							"expression": "killer_steam_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"kill_victim_idx": {
+					"name": "kill_victim_idx",
+					"columns": [
+						{
+							"expression": "victim_steam_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"kill_match_weapon_idx": {
+					"name": "kill_match_weapon_idx",
+					"columns": [
+						{
+							"expression": "match_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "weapon_name",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"kill_match_id_match_id_fk": {
+					"name": "kill_match_id_match_id_fk",
+					"tableFrom": "kill",
+					"tableTo": "match",
+					"columnsFrom": ["match_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.lan_event": {
+			"name": "lan_event",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "lan_event_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"slug": {
+					"name": "slug",
+					"type": "varchar(128)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "varchar(255)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"started_at": {
+					"name": "started_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"ended_at": {
+					"name": "ended_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"lan_event_slug_unique": {
+					"name": "lan_event_slug_unique",
+					"columns": [
+						{
+							"expression": "slug",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"lan_event_started_at_idx": {
+					"name": "lan_event_started_at_idx",
+					"columns": [
+						{
+							"expression": "started_at",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
 			"foreignKeys": {},
 			"compositePrimaryKeys": {},
 			"uniqueConstraints": {},
@@ -35,8 +484,8 @@
 			"checkConstraints": {},
 			"isRLSEnabled": false
 		},
-		"public.player": {
-			"name": "player",
+		"public.match_team": {
+			"name": "match_team",
 			"schema": "",
 			"columns": {
 				"id": {
@@ -46,7 +495,7 @@
 					"notNull": true,
 					"identity": {
 						"type": "always",
-						"name": "player_id_seq",
+						"name": "match_team_id_seq",
 						"schema": "public",
 						"increment": "1",
 						"startWith": "1",
@@ -56,393 +505,26 @@
 						"cycle": false
 					}
 				},
-				"steamId": {
-					"name": "steamId",
-					"type": "varchar(255)",
+				"match_id": {
+					"name": "match_id",
+					"type": "varchar(64)",
 					"primaryKey": false,
-					"notNull": false
+					"notNull": true
 				},
-				"matchId": {
-					"name": "matchId",
-					"type": "varchar(255)",
+				"letter": {
+					"name": "letter",
+					"type": "varchar(2)",
 					"primaryKey": false,
-					"notNull": false
-				},
-				"teamId": {
-					"name": "teamId",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": false
+					"notNull": true
 				},
 				"name": {
 					"name": "name",
-					"type": "varchar(255)",
+					"type": "varchar(128)",
 					"primaryKey": false,
 					"notNull": true
 				},
-				"score": {
-					"name": "score",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"mvpCount": {
-					"name": "mvpCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"winCount": {
-					"name": "winCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"crosshairShareCode": {
-					"name": "crosshairShareCode",
-					"type": "varchar(255)",
-					"primaryKey": false,
-					"notNull": false
-				},
-				"color": {
-					"name": "color",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"killCount": {
-					"name": "killCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"deathCount": {
-					"name": "deathCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"assistCount": {
-					"name": "assistCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"killDeathRatio": {
-					"name": "killDeathRatio",
-					"type": "double precision",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"kast": {
-					"name": "kast",
-					"type": "double precision",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"bombDefusedCount": {
-					"name": "bombDefusedCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"bombPlantedCount": {
-					"name": "bombPlantedCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"healthDamage": {
-					"name": "healthDamage",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"armorDamage": {
-					"name": "armorDamage",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"utilityDamage": {
-					"name": "utilityDamage",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"headshotCount": {
-					"name": "headshotCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"headshotPercent": {
-					"name": "headshotPercent",
-					"type": "double precision",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"oneVsOneCount": {
-					"name": "oneVsOneCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"oneVsOneWonCount": {
-					"name": "oneVsOneWonCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"oneVsOneLostCount": {
-					"name": "oneVsOneLostCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"oneVsTwoCount": {
-					"name": "oneVsTwoCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"oneVsTwoWonCount": {
-					"name": "oneVsTwoWonCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"oneVsTwoLostCount": {
-					"name": "oneVsTwoLostCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"oneVsThreeCount": {
-					"name": "oneVsThreeCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"oneVsThreeWonCount": {
-					"name": "oneVsThreeWonCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"oneVsThreeLostCount": {
-					"name": "oneVsThreeLostCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"oneVsFourCount": {
-					"name": "oneVsFourCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"oneVsFourWonCount": {
-					"name": "oneVsFourWonCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"oneVsFourLostCount": {
-					"name": "oneVsFourLostCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"oneVsFiveCount": {
-					"name": "oneVsFiveCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"oneVsFiveWonCount": {
-					"name": "oneVsFiveWonCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"oneVsFiveLostCount": {
-					"name": "oneVsFiveLostCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"hostageRescuedCount": {
-					"name": "hostageRescuedCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"averageKillPerRound": {
-					"name": "averageKillPerRound",
-					"type": "double precision",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"averageDeathPerRound": {
-					"name": "averageDeathPerRound",
-					"type": "double precision",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"averageDamagePerRound": {
-					"name": "averageDamagePerRound",
-					"type": "double precision",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"utilityDamagePerRound": {
-					"name": "utilityDamagePerRound",
-					"type": "double precision",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"firstKillCount": {
-					"name": "firstKillCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"firstDeathCount": {
-					"name": "firstDeathCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"firstTradeDeathCount": {
-					"name": "firstTradeDeathCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"tradeDeathCount": {
-					"name": "tradeDeathCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"tradeKillCount": {
-					"name": "tradeKillCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"firstTradeKillCount": {
-					"name": "firstTradeKillCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"oneKillCount": {
-					"name": "oneKillCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"twoKillCount": {
-					"name": "twoKillCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"threeKillCount": {
-					"name": "threeKillCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"fourKillCount": {
-					"name": "fourKillCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"fiveKillCount": {
-					"name": "fiveKillCount",
-					"type": "integer",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"hltvRating": {
-					"name": "hltvRating",
-					"type": "double precision",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"hltvRating2": {
-					"name": "hltvRating2",
-					"type": "double precision",
-					"primaryKey": false,
-					"notNull": true
-				}
-			},
-			"indexes": {},
-			"foreignKeys": {
-				"player_matchId_match_id_fk": {
-					"name": "player_matchId_match_id_fk",
-					"tableFrom": "player",
-					"tableTo": "match",
-					"columnsFrom": ["matchId"],
-					"columnsTo": ["id"],
-					"onDelete": "no action",
-					"onUpdate": "no action"
-				},
-				"player_teamId_team_id_fk": {
-					"name": "player_teamId_team_id_fk",
-					"tableFrom": "player",
-					"tableTo": "team",
-					"columnsFrom": ["teamId"],
-					"columnsTo": ["id"],
-					"onDelete": "no action",
-					"onUpdate": "no action"
-				}
-			},
-			"compositePrimaryKeys": {},
-			"uniqueConstraints": {},
-			"policies": {},
-			"checkConstraints": {},
-			"isRLSEnabled": false
-		},
-		"public.team": {
-			"name": "team",
-			"schema": "",
-			"columns": {
-				"id": {
-					"name": "id",
-					"type": "integer",
-					"primaryKey": true,
-					"notNull": true,
-					"identity": {
-						"type": "always",
-						"name": "team_id_seq",
-						"schema": "public",
-						"increment": "1",
-						"startWith": "1",
-						"minValue": "1",
-						"maxValue": "2147483647",
-						"cache": "1",
-						"cycle": false
-					}
-				},
-				"matchId": {
-					"name": "matchId",
-					"type": "varchar(255)",
-					"primaryKey": false,
-					"notNull": false
-				},
-				"name": {
-					"name": "name",
-					"type": "varchar(255)",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"isWinner": {
-					"name": "isWinner",
+				"is_winner": {
+					"name": "is_winner",
 					"type": "boolean",
 					"primaryKey": false,
 					"notNull": true
@@ -453,34 +535,1378 @@
 					"primaryKey": false,
 					"notNull": true
 				},
-				"scoreFirstHalf": {
-					"name": "scoreFirstHalf",
+				"score_first_half": {
+					"name": "score_first_half",
 					"type": "integer",
 					"primaryKey": false,
 					"notNull": true
 				},
-				"scoreSecondHalf": {
-					"name": "scoreSecondHalf",
+				"score_second_half": {
+					"name": "score_second_half",
 					"type": "integer",
 					"primaryKey": false,
 					"notNull": true
 				},
-				"currentSide": {
-					"name": "currentSide",
+				"score_overtime": {
+					"name": "score_overtime",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"start_side": {
+					"name": "start_side",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"current_side": {
+					"name": "current_side",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"match_team_match_letter_unique": {
+					"name": "match_team_match_letter_unique",
+					"columns": [
+						{
+							"expression": "match_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "letter",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"match_team_match_idx": {
+					"name": "match_team_match_idx",
+					"columns": [
+						{
+							"expression": "match_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"match_team_match_id_match_id_fk": {
+					"name": "match_team_match_id_match_id_fk",
+					"tableFrom": "match_team",
+					"tableTo": "match",
+					"columnsFrom": ["match_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.match": {
+			"name": "match",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "varchar(64)",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"lan_event_id": {
+					"name": "lan_event_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"map": {
+					"name": "map",
+					"type": "varchar(64)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"played_at": {
+					"name": "played_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"total_rounds": {
+					"name": "total_rounds",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"tickrate": {
+					"name": "tickrate",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 64
+				},
+				"demo_file_name": {
+					"name": "demo_file_name",
+					"type": "varchar(255)",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"match_lan_played_at_idx": {
+					"name": "match_lan_played_at_idx",
+					"columns": [
+						{
+							"expression": "lan_event_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "played_at",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"match_map_idx": {
+					"name": "match_map_idx",
+					"columns": [
+						{
+							"expression": "map",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"match_played_at_idx": {
+					"name": "match_played_at_idx",
+					"columns": [
+						{
+							"expression": "played_at",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"match_lan_event_id_lan_event_id_fk": {
+					"name": "match_lan_event_id_lan_event_id_fk",
+					"tableFrom": "match",
+					"tableTo": "lan_event",
+					"columnsFrom": ["lan_event_id"],
+					"columnsTo": ["id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.player_duel": {
+			"name": "player_duel",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "player_duel_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"match_id": {
+					"name": "match_id",
+					"type": "varchar(64)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"player_a_steam_id": {
+					"name": "player_a_steam_id",
+					"type": "varchar(32)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"player_b_steam_id": {
+					"name": "player_b_steam_id",
+					"type": "varchar(32)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"kills": {
+					"name": "kills",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"deaths": {
+					"name": "deaths",
 					"type": "integer",
 					"primaryKey": false,
 					"notNull": true
 				}
 			},
-			"indexes": {},
+			"indexes": {
+				"player_duel_match_pair_unique": {
+					"name": "player_duel_match_pair_unique",
+					"columns": [
+						{
+							"expression": "match_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "player_a_steam_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "player_b_steam_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"player_duel_player_a_idx": {
+					"name": "player_duel_player_a_idx",
+					"columns": [
+						{
+							"expression": "player_a_steam_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"player_duel_match_idx": {
+					"name": "player_duel_match_idx",
+					"columns": [
+						{
+							"expression": "match_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
 			"foreignKeys": {
-				"team_matchId_match_id_fk": {
-					"name": "team_matchId_match_id_fk",
-					"tableFrom": "team",
+				"player_duel_match_id_match_id_fk": {
+					"name": "player_duel_match_id_match_id_fk",
+					"tableFrom": "player_duel",
 					"tableTo": "match",
-					"columnsFrom": ["matchId"],
+					"columnsFrom": ["match_id"],
 					"columnsTo": ["id"],
-					"onDelete": "no action",
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"player_duel_player_a_steam_id_player_steam_id_fk": {
+					"name": "player_duel_player_a_steam_id_player_steam_id_fk",
+					"tableFrom": "player_duel",
+					"tableTo": "player",
+					"columnsFrom": ["player_a_steam_id"],
+					"columnsTo": ["steam_id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				},
+				"player_duel_player_b_steam_id_player_steam_id_fk": {
+					"name": "player_duel_player_b_steam_id_player_steam_id_fk",
+					"tableFrom": "player_duel",
+					"tableTo": "player",
+					"columnsFrom": ["player_b_steam_id"],
+					"columnsTo": ["steam_id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.player_match_stats": {
+			"name": "player_match_stats",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "player_match_stats_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"match_id": {
+					"name": "match_id",
+					"type": "varchar(64)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"team_id": {
+					"name": "team_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"steam_id": {
+					"name": "steam_id",
+					"type": "varchar(32)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"name_in_demo": {
+					"name": "name_in_demo",
+					"type": "varchar(128)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"color": {
+					"name": "color",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"crosshair_share_code": {
+					"name": "crosshair_share_code",
+					"type": "varchar(128)",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"score": {
+					"name": "score",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"mvp_count": {
+					"name": "mvp_count",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"win_count": {
+					"name": "win_count",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"kill_count": {
+					"name": "kill_count",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"death_count": {
+					"name": "death_count",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"assist_count": {
+					"name": "assist_count",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"headshot_count": {
+					"name": "headshot_count",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"bomb_planted_count": {
+					"name": "bomb_planted_count",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"bomb_defused_count": {
+					"name": "bomb_defused_count",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"health_damage": {
+					"name": "health_damage",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"armor_damage": {
+					"name": "armor_damage",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"utility_damage": {
+					"name": "utility_damage",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"one_kill_count": {
+					"name": "one_kill_count",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"two_kill_count": {
+					"name": "two_kill_count",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"three_kill_count": {
+					"name": "three_kill_count",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"four_kill_count": {
+					"name": "four_kill_count",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"five_kill_count": {
+					"name": "five_kill_count",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"kast": {
+					"name": "kast",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"hltv_rating": {
+					"name": "hltv_rating",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"hltv_rating_2": {
+					"name": "hltv_rating_2",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"total_flashes": {
+					"name": "total_flashes",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"total_smokes": {
+					"name": "total_smokes",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"total_molotovs": {
+					"name": "total_molotovs",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"total_hes": {
+					"name": "total_hes",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"flash_assists": {
+					"name": "flash_assists",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"enemies_flashed": {
+					"name": "enemies_flashed",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"enemies_blind_time": {
+					"name": "enemies_blind_time",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"self_flashed": {
+					"name": "self_flashed",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"self_blind_time": {
+					"name": "self_blind_time",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"friends_flashed": {
+					"name": "friends_flashed",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"friends_blind_time": {
+					"name": "friends_blind_time",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"he_damage": {
+					"name": "he_damage",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"he_team_damage": {
+					"name": "he_team_damage",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"rounds_played": {
+					"name": "rounds_played",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"rounds_won": {
+					"name": "rounds_won",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"rounds_lost": {
+					"name": "rounds_lost",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"kills_in_won_rounds": {
+					"name": "kills_in_won_rounds",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"damage_in_won_rounds": {
+					"name": "damage_in_won_rounds",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"rounds_with_kill": {
+					"name": "rounds_with_kill",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"rounds_with_multi_kill": {
+					"name": "rounds_with_multi_kill",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"pistol_rounds_played": {
+					"name": "pistol_rounds_played",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"pistol_kills": {
+					"name": "pistol_kills",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"pistol_deaths": {
+					"name": "pistol_deaths",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"pistol_assists": {
+					"name": "pistol_assists",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"pistol_damage": {
+					"name": "pistol_damage",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"pistol_kast_rounds": {
+					"name": "pistol_kast_rounds",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"trade_kills": {
+					"name": "trade_kills",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"trade_deaths": {
+					"name": "trade_deaths",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"opening_kills": {
+					"name": "opening_kills",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"opening_deaths": {
+					"name": "opening_deaths",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"opening_deaths_traded": {
+					"name": "opening_deaths_traded",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"opening_rounds_won": {
+					"name": "opening_rounds_won",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"saved_teammate_count": {
+					"name": "saved_teammate_count",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"saved_by_teammate_count": {
+					"name": "saved_by_teammate_count",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"support_rounds": {
+					"name": "support_rounds",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"assisted_kills": {
+					"name": "assisted_kills",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"attacks_count": {
+					"name": "attacks_count",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"clutch_points": {
+					"name": "clutch_points",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"last_alive_rounds": {
+					"name": "last_alive_rounds",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"one_v_one_attempts": {
+					"name": "one_v_one_attempts",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"one_v_one_wins": {
+					"name": "one_v_one_wins",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"saves_on_round_loss": {
+					"name": "saves_on_round_loss",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"time_alive_seconds": {
+					"name": "time_alive_seconds",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"sniper_kills": {
+					"name": "sniper_kills",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"rounds_with_sniper_kill": {
+					"name": "rounds_with_sniper_kill",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"rounds_with_sniper_multi_kill": {
+					"name": "rounds_with_sniper_multi_kill",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"sniper_opening_kills": {
+					"name": "sniper_opening_kills",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"utility_kills": {
+					"name": "utility_kills",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"pms_match_steam_unique": {
+					"name": "pms_match_steam_unique",
+					"columns": [
+						{
+							"expression": "match_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "steam_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"pms_steam_match_idx": {
+					"name": "pms_steam_match_idx",
+					"columns": [
+						{
+							"expression": "steam_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "match_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"pms_team_idx": {
+					"name": "pms_team_idx",
+					"columns": [
+						{
+							"expression": "team_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"player_match_stats_match_id_match_id_fk": {
+					"name": "player_match_stats_match_id_match_id_fk",
+					"tableFrom": "player_match_stats",
+					"tableTo": "match",
+					"columnsFrom": ["match_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"player_match_stats_team_id_match_team_id_fk": {
+					"name": "player_match_stats_team_id_match_team_id_fk",
+					"tableFrom": "player_match_stats",
+					"tableTo": "match_team",
+					"columnsFrom": ["team_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"player_match_stats_steam_id_player_steam_id_fk": {
+					"name": "player_match_stats_steam_id_player_steam_id_fk",
+					"tableFrom": "player_match_stats",
+					"tableTo": "player",
+					"columnsFrom": ["steam_id"],
+					"columnsTo": ["steam_id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.player_match_weapon_stats": {
+			"name": "player_match_weapon_stats",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "player_match_weapon_stats_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"match_id": {
+					"name": "match_id",
+					"type": "varchar(64)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"steam_id": {
+					"name": "steam_id",
+					"type": "varchar(32)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"weapon_name": {
+					"name": "weapon_name",
+					"type": "varchar(64)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"weapon_type": {
+					"name": "weapon_type",
+					"type": "varchar(32)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"kills": {
+					"name": "kills",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"headshots": {
+					"name": "headshots",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"damage": {
+					"name": "damage",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"shots_fired": {
+					"name": "shots_fired",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"shots_hit": {
+					"name": "shots_hit",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"pmws_match_steam_weapon_unique": {
+					"name": "pmws_match_steam_weapon_unique",
+					"columns": [
+						{
+							"expression": "match_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "steam_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "weapon_name",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"pmws_steam_weapon_idx": {
+					"name": "pmws_steam_weapon_idx",
+					"columns": [
+						{
+							"expression": "steam_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "weapon_name",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"pmws_match_idx": {
+					"name": "pmws_match_idx",
+					"columns": [
+						{
+							"expression": "match_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"player_match_weapon_stats_match_id_match_id_fk": {
+					"name": "player_match_weapon_stats_match_id_match_id_fk",
+					"tableFrom": "player_match_weapon_stats",
+					"tableTo": "match",
+					"columnsFrom": ["match_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"player_match_weapon_stats_steam_id_player_steam_id_fk": {
+					"name": "player_match_weapon_stats_steam_id_player_steam_id_fk",
+					"tableFrom": "player_match_weapon_stats",
+					"tableTo": "player",
+					"columnsFrom": ["steam_id"],
+					"columnsTo": ["steam_id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.player": {
+			"name": "player",
+			"schema": "",
+			"columns": {
+				"steam_id": {
+					"name": "steam_id",
+					"type": "varchar(32)",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"steam_nickname": {
+					"name": "steam_nickname",
+					"type": "varchar(128)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"custom_nickname": {
+					"name": "custom_nickname",
+					"type": "varchar(128)",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"avatar_url": {
+					"name": "avatar_url",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"profile_synced_at": {
+					"name": "profile_synced_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.round": {
+			"name": "round",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true,
+					"identity": {
+						"type": "always",
+						"name": "round_id_seq",
+						"schema": "public",
+						"increment": "1",
+						"startWith": "1",
+						"minValue": "1",
+						"maxValue": "2147483647",
+						"cache": "1",
+						"cycle": false
+					}
+				},
+				"match_id": {
+					"name": "match_id",
+					"type": "varchar(64)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"number": {
+					"name": "number",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"is_pistol": {
+					"name": "is_pistol",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"start_tick": {
+					"name": "start_tick",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"freeze_time_end_tick": {
+					"name": "freeze_time_end_tick",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"end_tick": {
+					"name": "end_tick",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"end_officially_tick": {
+					"name": "end_officially_tick",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"overtime_number": {
+					"name": "overtime_number",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"team_a_id": {
+					"name": "team_a_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"team_b_id": {
+					"name": "team_b_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"winner_team_id": {
+					"name": "winner_team_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"team_a_score": {
+					"name": "team_a_score",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"team_b_score": {
+					"name": "team_b_score",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"team_a_side": {
+					"name": "team_a_side",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"team_b_side": {
+					"name": "team_b_side",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"team_a_equipment_value": {
+					"name": "team_a_equipment_value",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"team_b_equipment_value": {
+					"name": "team_b_equipment_value",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"team_a_money_spent": {
+					"name": "team_a_money_spent",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"team_b_money_spent": {
+					"name": "team_b_money_spent",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"team_a_economy_type": {
+					"name": "team_a_economy_type",
+					"type": "varchar(32)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"team_b_economy_type": {
+					"name": "team_b_economy_type",
+					"type": "varchar(32)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"team_a_start_money": {
+					"name": "team_a_start_money",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"team_b_start_money": {
+					"name": "team_b_start_money",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"duration": {
+					"name": "duration",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"end_reason": {
+					"name": "end_reason",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"winner_side": {
+					"name": "winner_side",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"round_match_number_unique": {
+					"name": "round_match_number_unique",
+					"columns": [
+						{
+							"expression": "match_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "number",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"round_match_id_match_id_fk": {
+					"name": "round_match_id_match_id_fk",
+					"tableFrom": "round",
+					"tableTo": "match",
+					"columnsFrom": ["match_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"round_team_a_id_match_team_id_fk": {
+					"name": "round_team_a_id_match_team_id_fk",
+					"tableFrom": "round",
+					"tableTo": "match_team",
+					"columnsFrom": ["team_a_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"round_team_b_id_match_team_id_fk": {
+					"name": "round_team_b_id_match_team_id_fk",
+					"tableFrom": "round",
+					"tableTo": "match_team",
+					"columnsFrom": ["team_b_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"round_winner_team_id_match_team_id_fk": {
+					"name": "round_winner_team_id_match_team_id_fk",
+					"tableFrom": "round",
+					"tableTo": "match_team",
+					"columnsFrom": ["winner_team_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
 					"onUpdate": "no action"
 				}
 			},
