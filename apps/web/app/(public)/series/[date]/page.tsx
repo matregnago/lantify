@@ -3,7 +3,11 @@ import { notFound } from "next/navigation";
 import { PlayersRankingTable } from "@/components/ranking/PlayersRankingTable";
 import { getRanking } from "@/features/ranking/queries";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 86400;
+
+export async function generateStaticParams() {
+	return [];
+}
 
 export default async function SeriesRankingPage({
 	params,

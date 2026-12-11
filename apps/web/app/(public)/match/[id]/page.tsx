@@ -11,7 +11,11 @@ import { UtilityTable } from "@/components/match/UtilityTable";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getMatchDetail } from "@/features/matches/queries";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 86400;
+
+export async function generateStaticParams() {
+	return [];
+}
 
 export default async function MatchPage({
 	params,

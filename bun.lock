@@ -13,7 +13,7 @@
     "apps/parser": {
       "name": "parser",
       "dependencies": {
-        "@akiver/cs-demo-analyzer": "^1.7.7",
+        "@akiver/cs-demo-analyzer": "^1.16.0",
         "@repo/contracts": "workspace:*",
         "@repo/database": "workspace:*",
         "@repo/stats": "workspace:*",
@@ -129,7 +129,7 @@
     },
   },
   "packages": {
-    "@akiver/cs-demo-analyzer": ["@akiver/cs-demo-analyzer@1.7.8", "", { "os": [ "linux", "win32", "darwin", ], "cpu": [ "x64", "arm64", ], "bin": { "csda": "dist/cli.js" } }, "sha512-V+wxdn6epQeOpnNB8jkIlQR4DrtXJWBHtkuKOgqzBH8jnbLzHmVzrMLNgKQnKzFu9iGjS0OQaToKb+nndKazng=="],
+    "@akiver/cs-demo-analyzer": ["@akiver/cs-demo-analyzer@1.16.0", "", { "os": [ "linux", "win32", "darwin", ], "cpu": [ "x64", "arm64", ], "bin": { "csda": "dist/cli.js" } }, "sha512-HrIHc+UoLreCiHCSt4DWlKYfZ0wFUQIYF3Sup24hSY3xQNDOtHQ5TsZnLc+NdQpm7eXKn39aSkvYx1pmN5fYUQ=="],
 
     "@alloc/quick-lru": ["@alloc/quick-lru@5.2.0", "", {}, "sha512-UrcABB+4bUrFABwbluTIBErXwvbsU/V7TZWfmbgJfbkwiBuziS9gxdODUyuiecfdGQ85jglMW6juS3+z5TsKLw=="],
 

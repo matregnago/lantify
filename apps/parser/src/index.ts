@@ -40,6 +40,7 @@ async function main() {
 			"lan-name": { type: "string" },
 			dir: { type: "string" },
 			"no-steam-sync": { type: "boolean", default: false },
+			"no-revalidate": { type: "boolean", default: false },
 		},
 		strict: true,
 		allowPositionals: true,
@@ -135,10 +136,56 @@ async function main() {
 		}
 	}
 
+	if (!values["no-revalidate"] && inserted.length > 0) {
+		await triggerWebRevalidation(inserted);
+	}
+
 	console.log(
 		`\nResumo: ${inserted.length} inseridas · ${skipped.length} já existentes · ${failed} falhas`,
 	);
 	process.exit(failed > 0 ? 1 : 0);
+}
+
+async function triggerWebRevalidation(
+	inserted: Extract<SaveDemoResult, { status: "inserted" }>[],
+) {
+	const appUrl = process.env.APP_URL?.trim().replace(/\/+$/, "");
+	const secret = process.env.REVALIDATE_SECRET?.trim();
+	if (!appUrl || !secret) return;
+
+	const tags = Array.from(
+		new Set([
+			"matches",
+			"ranking",
+			"players",
+			"duels",
+			...inserted.map((r) => `lan:${r.lanSlug}`),
+			...inserted.map((r) => `match:${r.matchId}`),
+		]),
+	);
+
+	try {
+		const res = await fetch(`${appUrl}/api/revalidate`, {
+			method: "POST",
+			headers: {
+				Authorization: `Bearer ${secret}`,
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify({ tags }),
+			signal: AbortSignal.timeout(5000),
+		});
+
+		if (res.ok) {
+			console.log(`Cache web revalidado (${tags.length} tags).`);
+		} else {
+			console.warn(`Aviso: falha ao revalidar cache web (HTTP ${res.status}).`);
+		}
+	} catch (error) {
+		console.warn(
+			"Aviso: não foi possível contatar /api/revalidate:",
+			error instanceof Error ? error.message : error,
+		);
+	}
 }
 
 main().catch((error) => {

@@ -6,6 +6,7 @@ import {
 } from "@repo/database";
 import { safeDivide } from "@repo/stats";
 import { resolvePlayerIdentities } from "@repo/steam";
+import { CACHE_TAGS, dateTag, lanTag, withNextCache } from "../cache";
 
 export type RankingFilter = {
 	lanSlug?: string;
@@ -29,46 +30,61 @@ export async function getRanking(
 			? filter.dateLabel.trim()
 			: undefined;
 
-	const repoFilter: StatsFilter = {
-		lanEventId: filter?.lanEventId,
-		lanSlug: filter?.lanSlug,
-		map: filter?.map,
-		dateLabel: normalizedDate,
-	};
+	const tags: string[] = [CACHE_TAGS.ranking];
+	if (filter?.lanSlug) tags.push(lanTag(filter.lanSlug));
+	if (normalizedDate) tags.push(dateTag(normalizedDate));
 
-	const counters = await getAggregatedAdditiveCounters(repoFilter);
-	const playerAmount = counters.length;
+	const keyParts = [
+		"ranking",
+		String(filter?.lanEventId ?? "all"),
+		filter?.lanSlug ?? "all",
+		filter?.map ?? "all",
+		normalizedDate ?? "all",
+		String(filter?.minMatches ?? 0),
+	];
 
-	const filteredCounters = filter?.minMatches
-		? counters.filter((c) => c.matchesPlayed >= (filter.minMatches ?? 0))
-		: counters;
+	return withNextCache(keyParts, tags, async () => {
+		const repoFilter: StatsFilter = {
+			lanEventId: filter?.lanEventId,
+			lanSlug: filter?.lanSlug,
+			map: filter?.map,
+			dateLabel: normalizedDate,
+		};
 
-	const identities = await resolvePlayerIdentities(
-		filteredCounters.map((c) => c.steamId),
-	);
+		const counters = await getAggregatedAdditiveCounters(repoFilter);
+		const playerAmount = counters.length;
 
-	const players: RankingTableRowDTO[] = filteredCounters
-		.map((c) => {
-			const identity = identities.get(c.steamId);
-			return {
-				steamId: c.steamId,
-				nickName: identity?.nickName ?? null,
-				avatarUrl: identity?.avatarUrl ?? null,
-				rating2: safeDivide(c.rating2WeightedSum, c.roundsPlayed),
-				killDeathRatio:
-					c.deaths === 0 ? c.kills : safeDivide(c.kills, c.deaths),
-				averageDamagePerRound: safeDivide(c.healthDamage, c.roundsPlayed),
-				totalMatches: c.matchesPlayed,
-			};
-		})
-		.sort((a, b) => b.rating2 - a.rating2);
+		const filteredCounters = filter?.minMatches
+			? counters.filter((c) => c.matchesPlayed >= (filter.minMatches ?? 0))
+			: counters;
 
-	const totalMatches =
-		players.length > 0 ? Math.max(...players.map((p) => p.totalMatches)) : 0;
+		const identities = await resolvePlayerIdentities(
+			filteredCounters.map((c) => c.steamId),
+		);
 
-	return {
-		players,
-		playerAmount,
-		totalMatches,
-	};
+		const players: RankingTableRowDTO[] = filteredCounters
+			.map((c) => {
+				const identity = identities.get(c.steamId);
+				return {
+					steamId: c.steamId,
+					nickName: identity?.nickName ?? null,
+					avatarUrl: identity?.avatarUrl ?? null,
+					rating2: safeDivide(c.rating2WeightedSum, c.roundsPlayed),
+					killDeathRatio:
+						c.deaths === 0 ? c.kills : safeDivide(c.kills, c.deaths),
+					averageDamagePerRound: safeDivide(c.healthDamage, c.roundsPlayed),
+					totalMatches: c.matchesPlayed,
+				};
+			})
+			.sort((a, b) => b.rating2 - a.rating2);
+
+		const totalMatches =
+			players.length > 0 ? Math.max(...players.map((p) => p.totalMatches)) : 0;
+
+		return {
+			players,
+			playerAmount,
+			totalMatches,
+		};
+	});
 }

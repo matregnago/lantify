@@ -3,9 +3,8 @@ import type {
 	MatchSummaryDTO,
 	PlayerSummaryDTO,
 } from "@repo/contracts";
-import { getPlayerDuels } from "@repo/database";
 import { DuelsCompleteTable } from "@/components/duels/DuelsCompleteTable";
-import { mapDuelRow } from "@/features/mappers";
+import { getPlayerDuelsData } from "@/features/duels/queries";
 import { getMatchesList } from "@/features/matches/queries";
 
 export const dynamic = "force-dynamic";
@@ -41,9 +40,7 @@ export default async function DuelsPage() {
 	const initialPlayers = Array.from(playersMap.values());
 	const initialPlayerId = initialPlayers[0]?.steamId ?? null;
 	const initialDuels: DuelDTO[] = initialPlayerId
-		? (await getPlayerDuels({ playerASteamId: initialPlayerId })).map(
-				mapDuelRow,
-			)
+		? await getPlayerDuelsData(initialPlayerId)
 		: [];
 
 	return (

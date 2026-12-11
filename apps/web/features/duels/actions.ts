@@ -1,9 +1,8 @@
 "use server";
 
 import type { DuelDTO } from "@repo/contracts";
-import { getPlayerDuels } from "@repo/database";
 import { z } from "zod";
-import { mapDuelRow } from "../mappers";
+import { getPlayerDuelsData } from "./queries";
 
 const GetDuelsByMonthSchema = z.object({
 	steamId: z.string().trim().min(1).max(32),
@@ -17,10 +16,8 @@ export async function getPlayerDuelsByMonth(
 	const parsed = GetDuelsByMonthSchema.safeParse({ steamId, month });
 	if (!parsed.success) return [];
 
-	const rows = await getPlayerDuels({
-		playerASteamId: parsed.data.steamId,
-		dateLabel: parsed.data.month === "all" ? undefined : parsed.data.month,
-	});
-
-	return rows.map(mapDuelRow);
+	return getPlayerDuelsData(
+		parsed.data.steamId,
+		parsed.data.month === "all" ? undefined : parsed.data.month,
+	);
 }

@@ -2,7 +2,7 @@ import type { MatchSummaryDTO } from "@repo/contracts";
 import { MatchPreview } from "@/components/match-list/MatchPreview";
 import { SeriesPreview } from "@/components/match-list/SeriesPreview";
 import { getMatchesList } from "@/features/matches/queries";
-import { findTeams } from "@/lib/series";
+import { alignMatchToSeries, findTeams } from "@/lib/series";
 
 export const dynamic = "force-dynamic";
 
@@ -11,25 +11,39 @@ export default async function Home() {
 
 	const matchMapByMonth = new Map<string, MatchSummaryDTO[]>();
 
-	matches.forEach((match) => {
+	for (const match of matches) {
 		const month = new Date(match.date).toLocaleString("en-GB", {
 			month: "short",
 			year: "numeric",
 		});
 
-		if (!matchMapByMonth.get(month)) {
-			matchMapByMonth.set(month, [match]);
+		const list = matchMapByMonth.get(month);
+		if (list) {
+			list.push(match);
 		} else {
-			const currentMatchList = matchMapByMonth.get(month) as MatchSummaryDTO[];
-			matchMapByMonth.set(month, [...currentMatchList, match]);
+			matchMapByMonth.set(month, [match]);
 		}
-	});
+	}
+
 	const matchMapEntries = Array.from(matchMapByMonth.entries()).map(
-		([month, matchList]) => ({
-			month,
-			matchList,
-			seriesTeam: findTeams(matchList),
-		}),
+		([month, matchList]) => {
+			const seriesTeam = findTeams(matchList);
+			const alignedMatches = matchList
+				.map((match) =>
+					alignMatchToSeries(
+						match,
+						seriesTeam.teamA.players,
+						seriesTeam.teamB.players,
+					),
+				)
+				.filter((m): m is NonNullable<typeof m> => m !== null);
+
+			return {
+				month,
+				alignedMatches,
+				seriesTeam,
+			};
+		},
 	);
 
 	return (
@@ -41,16 +55,12 @@ export default async function Home() {
 				</p>
 			)}
 			<div className="flex flex-col gap-12">
-				{matchMapEntries.map(({ month, matchList, seriesTeam }) => (
+				{matchMapEntries.map(({ month, alignedMatches, seriesTeam }) => (
 					<div className="flex flex-col mt-8 md:gap-4 gap-8" key={month}>
 						<SeriesPreview month={month} seriesTeam={seriesTeam} />
-						{matchList.map((match) => (
+						{alignedMatches.map((match) => (
 							<div key={match.id}>
-								<MatchPreview
-									match={match}
-									teamA0={seriesTeam.teamA.players}
-									teamB0={seriesTeam.teamB.players}
-								/>
+								<MatchPreview match={match} />
 							</div>
 						))}
 					</div>

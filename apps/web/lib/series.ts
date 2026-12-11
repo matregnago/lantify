@@ -99,3 +99,58 @@ export function findTeams(series: MatchSummaryDTO[]): SeriesPlayers {
 		teamB: { players: playersB, score: scoreB },
 	};
 }
+
+export type AlignedMatchPreview = {
+	id: string;
+	map: string;
+	date: string;
+	teamA: { name: string; score: number; isWinner: boolean };
+	teamB: { name: string; score: number; isWinner: boolean };
+};
+
+export function alignMatchToSeries(
+	match: MatchSummaryDTO,
+	teamA0: PlayerSummaryDTO[],
+	teamB0: PlayerSummaryDTO[],
+): AlignedMatchPreview | null {
+	const firstTeam = match.teams[0];
+	const secondTeam = match.teams[1];
+	if (!firstTeam || !secondTeam) return null;
+
+	const p1 = firstTeam.players ?? [];
+	const p2 = secondTeam.players ?? [];
+
+	const t1StrongA = isStrongMatch(overlapCount(p1, teamA0), p1.length);
+	const t1StrongB = isStrongMatch(overlapCount(p1, teamB0), p1.length);
+	const t2StrongA = isStrongMatch(overlapCount(p2, teamA0), p2.length);
+	const t2StrongB = isStrongMatch(overlapCount(p2, teamB0), p2.length);
+
+	let teamA = firstTeam;
+	let teamB = secondTeam;
+
+	if (t1StrongA && t2StrongB) {
+		teamA = firstTeam;
+		teamB = secondTeam;
+	} else if (t1StrongB && t2StrongA) {
+		teamA = secondTeam;
+		teamB = firstTeam;
+	} else {
+		return null;
+	}
+
+	return {
+		id: match.id,
+		map: match.map,
+		date: match.date,
+		teamA: {
+			name: teamA.name,
+			score: teamA.score,
+			isWinner: teamA.isWinner,
+		},
+		teamB: {
+			name: teamB.name,
+			score: teamB.score,
+			isWinner: teamB.isWinner,
+		},
+	};
+}

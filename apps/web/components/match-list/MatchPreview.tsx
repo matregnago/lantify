@@ -1,64 +1,18 @@
 "use client";
-import type {
-	MatchSummaryDTO,
-	MatchTeamSummaryDTO,
-	PlayerSummaryDTO,
-} from "@repo/contracts";
 import { Calendar } from "lucide-react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { formatDate } from "@/lib/format-date";
 import { MapIcons, MapName } from "@/lib/maps";
-import { isStrongMatch, overlapCount } from "@/lib/series";
+import type { AlignedMatchPreview } from "@/lib/series";
 import { Card } from "../ui/card";
 
-export const MatchPreview = ({
-	match,
-	teamA0,
-	teamB0,
-}: {
-	match: MatchSummaryDTO;
-	teamA0: PlayerSummaryDTO[];
-	teamB0: PlayerSummaryDTO[];
-}) => {
-	const router = useRouter();
-	const firstTeam = match.teams[0];
-	const secondTeam = match.teams[1];
-
-	if (!firstTeam || !secondTeam) return null;
-
-	const p1 = firstTeam.players ?? [];
-	const p2 = secondTeam.players ?? [];
-
-	const t1A = overlapCount(p1, teamA0);
-	const t1B = overlapCount(p1, teamB0);
-	const t2A = overlapCount(p2, teamA0);
-	const t2B = overlapCount(p2, teamB0);
-
-	const t1StrongA = isStrongMatch(t1A, p1.length);
-	const t1StrongB = isStrongMatch(t1B, p1.length);
-	const t2StrongA = isStrongMatch(t2A, p2.length);
-	const t2StrongB = isStrongMatch(t2B, p2.length);
-
-	let teamA: MatchTeamSummaryDTO | undefined;
-	let teamB: MatchTeamSummaryDTO | undefined;
-
-	if (t1StrongA && t2StrongB) {
-		teamA = match.teams[0];
-		teamB = match.teams[1];
-	} else if (t1StrongB && t2StrongA) {
-		teamB = match.teams[0];
-		teamA = match.teams[1];
-	} else return null;
-
-	if (!teamA || !teamB) return null;
+export const MatchPreview = ({ match }: { match: AlignedMatchPreview }) => {
+	const { teamA, teamB } = match;
 
 	return (
-		<div>
-			<Card
-				className="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition hidden md:block mx-4"
-				onClick={() => router.push(`/match/${match.id}`)}
-			>
+		<Link href={`/match/${match.id}`} className="block">
+			<Card className="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition hidden md:block mx-4">
 				<div className="flex justify-between items-center mx-12">
 					<div className="w-40 flex flex-row items-center gap-2 text-muted-foreground text-sm">
 						<Calendar size={16} />
@@ -96,10 +50,7 @@ export const MatchPreview = ({
 					</div>
 				</div>
 			</Card>
-			<Card
-				className="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition md:hidden mx-4"
-				onClick={() => router.push(`/match/${match.id}`)}
-			>
+			<Card className="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition md:hidden mx-4">
 				<div className="flex flex-col gap-4 justify-between items-center py-2">
 					<div className="flex flex-row items-center gap-4 truncate">
 						<p className="flex-1 w-36 truncate text-right">{teamA.name}</p>
@@ -136,6 +87,6 @@ export const MatchPreview = ({
 					</div>
 				</div>
 			</Card>
-		</div>
+		</Link>
 	);
 };
