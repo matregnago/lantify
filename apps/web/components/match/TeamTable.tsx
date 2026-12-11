@@ -57,7 +57,7 @@ export const TeamTable = ({ team }: { team: TeamDTO }) => {
 						<TableCell>{player.averageDamagePerRound.toFixed(1)}</TableCell>
 						<TableCell>{player.killDeathRatio.toFixed(2)}</TableCell>
 						<TableCell>{player.averageKillPerRound.toFixed(2)}</TableCell>
-						<TableCell>{player.headshotPercent}%</TableCell>
+						<TableCell>{player.headshotPercent.toFixed(0)}%</TableCell>
 						<TableCell>{player.fiveKillCount}</TableCell>
 						<TableCell>{player.fourKillCount}</TableCell>
 						<TableCell>{player.threeKillCount}</TableCell>
